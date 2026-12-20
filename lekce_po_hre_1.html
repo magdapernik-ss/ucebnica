@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lekce po hře 1</title>
+<!-- Učebnice řady Složitost pro samostudium. Nic neposílá po síti. -->
+<style>
+/* VOICE: úřední spis s nadhledem; suchý humor štítivého inspektora, přesná čísla.
+   IDEA: archiv odložených kauz. Manilová obálka, razítka, psací stroj.
+   COLOUR and TYPE: papír a inkoust, razítková červená; patkové titulky, strojopis v memech. Jen systémová písma (hra běží offline).
+   LAYOUT: lišta se stavem, záložky spisů, úzký sloupec: memo, pak zámek ve fázích tip, pokus, pojem, zámek. */
+:root{color-scheme:light;
+  --bg:#f5f0e4;--ink:#1d1a16;--muted:#5d564a;--card:#fffaf0;
+  --line:#cfc5b0;--acc:#1f4e8c;--acc-sv:#e3ecf7;
+  --hl:#23201b;--hl-ink:#f3ecdc;--ok:#1c6b3a;--ok-sv:#e2f1e6;
+  --red:#a3271a;--red-sv:#f8e2dd;--zl:#fdf3c7;--ob:#dcc391;--ob-ink:#2a2115;--ob-l:#a88f5c;--ob-r:#8a1c12;
+  --t1:#2e9e4f;--tlog:#0e9aa7;--tn:#2563eb;--tnlog:#7c3aed;--tn2:#e07b00;--t2n:#9d174d;
+  --f-h:Georgia,"Times New Roman",serif;--f-tx:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--f-mo:ui-monospace,"Cascadia Mono",Menlo,Consolas,"Courier New",monospace}
+/* tmavý režim: podle systému, nebo ručně tlačítkem (data-theme) */
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#141619;--ink:#ece6d9;--muted:#a9a294;--card:#1d2025;--line:#353a42;--acc:#8fb8f2;--acc-sv:#1b2a3d;--ok:#7fd49b;--ok-sv:#17301f;--red:#ff8a75;--red-sv:#3a1c17;--zl:#3a3313;--ob:#5d4f33;--ob-ink:#f2e7cd;--ob-l:#8a774e;--ob-r:#ffb3a3;}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#141619;--ink:#ece6d9;--muted:#a9a294;--card:#1d2025;--line:#353a42;--acc:#8fb8f2;--acc-sv:#1b2a3d;--ok:#7fd49b;--ok-sv:#17301f;--red:#ff8a75;--red-sv:#3a1c17;--zl:#3a3313;--ob:#5d4f33;--ob-ink:#f2e7cd;--ob-l:#8a774e;--ob-r:#ffb3a3;}
+
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:130px}
+body{margin:0;color:var(--ink);background:var(--bg);font:18px/1.6 var(--f-tx);overflow-x:clip}
+h1,h2,h3,h4,h5{font-family:var(--f-h);line-height:1.12;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(34px,5.4vw,54px)}h2{font-size:clamp(30px,4.6vw,42px)}h3{font-size:25px}h4{font-size:20px;margin-top:4px}h5{font:700 18px/1.2 var(--f-tx);margin:22px 0 8px;border-top:1px dashed var(--line);padding-top:14px}
+p{margin:.5em 0 .8em}a{color:var(--acc)}ul,ol{padding-left:1.3em;margin:.4em 0 .8em}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:8px;border:2px solid var(--ink);background:var(--card);padding:8px 16px;font-weight:700}
+button.hl{background:var(--ink);color:var(--bg)}button:disabled{opacity:.5;cursor:not-allowed}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input[type=text],textarea,select{border:2px solid var(--line);border-radius:8px;background:var(--card);padding:9px 12px;min-height:44px;width:100%}
+textarea{min-height:96px;resize:vertical;display:block;margin-top:6px}
+input.dobre{border-color:var(--ok)}input.spatne{border-color:var(--red);border-style:dashed}
+input[type=range]{width:100%;min-height:44px}
+pre,.scroll{overflow-x:auto}code,pre{font-family:var(--f-mo);font-size:16px}code{overflow-wrap:anywhere}
+table{border-collapse:collapse}th,td{padding:5px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+td.c,th.c{text-align:right;font-family:var(--f-mo);white-space:nowrap}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}.uzky{max-width:940px;margin-inline:auto}
+.lim{color:var(--muted);font-size:15.5px}
+[hidden]{display:none!important}
+
+.top{position:sticky;top:0;z-index:30;background:var(--hl);color:var(--hl-ink)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;padding-block:8px}
+.logo{font:700 26px/1 var(--f-h);letter-spacing:.02em}
+.stat{display:flex;gap:6px 18px;flex-wrap:wrap;margin-left:auto;font-size:15px;align-items:center}
+.stat strong{font:600 19px/1 var(--f-mo);white-space:nowrap}.stat .pozde{text-decoration:underline}
+.stat button{min-height:36px;padding:4px 10px;background:transparent;color:var(--hl-ink);border-color:color-mix(in srgb,var(--hl-ink) 45%,transparent);font-weight:600;font-size:14.5px}
+.lampy{display:flex;gap:6px}.lampy i{width:13px;height:13px;border-radius:50%;border:2px solid var(--hl-ink);opacity:.45}.lampy i.on{background:var(--hl-ink);opacity:1}
+nav{display:flex;gap:6px;overflow-x:auto;padding:0 max(4vw,16px) 8px;max-width:1240px;margin:0 auto}
+nav button{flex:none;background:transparent;color:var(--hl-ink);border-color:color-mix(in srgb,var(--hl-ink) 45%,transparent);min-height:44px;font-weight:600;font-size:15.5px;padding:6px 12px}
+nav button[aria-current=true]{background:var(--hl-ink);color:var(--hl);border-color:var(--hl-ink)}
+nav button.zam::after{content:" · zamčeno";font-weight:400;opacity:.8}
+
+.view{display:none;padding:clamp(22px,4vw,44px) 0 70px}.view.on{display:block}
+.grid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(18px,3vw,34px);align-items:start}
+.dva{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:8px 0 14px}.tri>div{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--bg)}
+@media(max-width:860px){.grid2,.dva,.tri{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:clamp(16px,2.4vw,26px);margin-bottom:20px}
+.memo{position:relative;background:var(--card);border:1px solid var(--line);padding:clamp(18px,3vw,30px);border-radius:3px;margin-bottom:20px;font-family:var(--f-mo);font-size:16.5px;line-height:1.55}
+.memo .hlav{font-weight:700;font-size:15px;color:var(--muted);border-bottom:2px dashed var(--line);padding-bottom:10px;margin-bottom:12px}
+.razitko{display:inline-block;font:700 22px/1 var(--f-h);letter-spacing:.06em;color:var(--red);border:3px solid var(--red);padding:6px 10px 5px;border-radius:6px;transform:rotate(-6deg)}
+.memo>.razitko{position:absolute;right:16px;top:14px}.razitko.maly{font-size:14px;border-width:2px;position:absolute;right:10px;top:10px}
+.podpis{font:italic 700 21px/1.2 var(--f-h);color:var(--acc)}
+.tvrzeni{counter-reset:t;list-style:none;padding:0;margin:10px 0}
+.tvrzeni li{counter-increment:t;padding:8px 0 8px 46px;position:relative;border-bottom:1px dashed var(--line)}
+.tvrzeni li::before{content:counter(t);position:absolute;left:0;top:6px;width:32px;height:32px;border-radius:50%;border:2px solid var(--red);color:var(--red);display:grid;place-items:center;font:700 17px/1 var(--f-h)}
+.pruvodce{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:start}.pruvodce>svg{width:84px;height:84px}
+.bublina{background:var(--acc-sv);border-radius:14px;padding:12px 16px}
+
+.krok{border:2px solid var(--ink);border-radius:14px;padding:clamp(14px,2.4vw,26px);background:var(--card);margin-bottom:22px}
+.krok .cislo,.card .cislo{font:600 14.5px var(--f-mo);color:var(--muted)}.krok .odl{color:var(--red)}
+.faze{border-top:1px dashed var(--line);padding-top:14px;margin-top:14px}
+.fz{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);font:700 16px/1 var(--f-tx);margin-right:6px;vertical-align:2px}
+.navod{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:14px}
+.navod>div{background:var(--zl);border-radius:8px;padding:10px 14px}.navod b{display:block}.navod ol,.navod ul{margin:.2em 0}
+@media(max-width:700px){.navod{grid-template-columns:minmax(0,1fr)}}
+.pojem{border:2px solid var(--acc);border-radius:10px;padding:12px 16px;background:var(--acc-sv);margin-top:16px}
+.stitek{display:inline-block;font:700 13.5px/1 var(--f-mo);letter-spacing:.08em;text-transform:uppercase;background:var(--acc);color:var(--bg);padding:5px 8px;border-radius:4px}
+.pokus{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--bg)}
+form{display:grid;gap:10px;margin-top:12px}form>button{justify-self:start}
+.pole{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,250px);gap:10px;align-items:center}.pole1{display:grid;gap:6px}
+@media(max-width:640px){.pole{grid-template-columns:minmax(0,1fr)}}
+.sjedn{display:flex;gap:8px;align-items:center}.jedn{color:var(--muted);white-space:nowrap}
+.poradi{list-style:none;padding:0;margin:0;display:grid;gap:6px;counter-reset:p}
+.poradi li{counter-increment:p;display:flex;justify-content:space-between;align-items:center;gap:10px;border:2px solid var(--line);border-radius:8px;padding:4px 6px 4px 12px;background:var(--card)}
+.poradi li>span:first-child::before{content:counter(p) ". ";color:var(--muted)}
+.sipky{display:flex;gap:4px}.sipky button{min-width:44px;padding:4px}
+.zprava{padding:10px 14px;border-radius:8px;margin:10px 0;font-weight:600}
+.zprava.ok{background:var(--ok-sv);color:var(--ok)}.zprava.ne{background:var(--red-sv);color:var(--red)}.zprava.info{background:var(--acc-sv);color:var(--ink)}
+.zprava button{margin-left:6px}
+.radybox{margin-top:16px;border-top:1px dashed var(--line);padding-top:12px}
+.rady{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.rady label{display:flex;gap:6px;align-items:center}.rady select{width:auto}
+.rada{background:var(--acc-sv);border-left:4px solid var(--acc);padding:8px 12px;margin-top:8px;border-radius:0 8px 8px 0}
+.tipy{background:var(--zl);border-radius:8px;padding:10px 14px}
+
+.ovl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.ovl label{display:flex;gap:6px;align-items:center}.ovl select{width:auto}
+.citace{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.citace>div{border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--card);flex:1 1 140px}
+.citace small{display:block;color:var(--muted);font-size:14.5px}.citace b{font:700 26px/1.15 var(--f-mo);overflow-wrap:anywhere}
+.stopa td,.stopa th{font-size:16px}
+pre.py{background:#191b1f;color:#eee7d8;border-radius:8px;padding:10px 12px;margin:.5em 0;line-height:1.7;white-space:pre}
+pre.py .n{display:inline-block;width:1.6em;color:#a9a294;user-select:none}
+pre.py mark{background:#5c4a00;color:#fff3c4;border-radius:3px;padding:1px 0;outline:1px dashed #e7c84b}
+pre.py .rad.ted{background:#2f4f7a;outline:2px solid #9cc2f5;border-radius:3px}pre.py .rad{display:inline-block;min-width:100%}
+.mriz{display:grid;gap:1px;max-width:420px;border:2px solid var(--ink);background:var(--line);margin:10px 0}
+.mriz i{aspect-ratio:1;background:var(--card)}.mriz i.on{background:var(--tn2);box-shadow:inset 0 0 0 1px var(--ink)}
+.mriz i.d{background:repeating-linear-gradient(45deg,var(--muted) 0 2px,var(--card) 2px 5px)}
+.prouzek{position:relative;height:30px;border:2px solid var(--ink);border-radius:6px;background:repeating-linear-gradient(45deg,var(--line) 0 3px,var(--card) 3px 8px);margin:8px 0}
+.prouzek i{position:absolute;top:0;bottom:0;background:var(--tlog);border-inline:2px solid var(--ink)}
+.karticky{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.karticky>div{border:2px solid var(--line);border-radius:8px;padding:8px 8px;background:var(--card);display:grid;gap:6px;justify-items:center;min-width:84px;font-weight:600}
+.karticky>div.str{border-color:var(--ink);border-style:double;border-width:4px}
+.karticky.ukryt button{min-width:52px}.karticky.ukryt button.ot{border-style:dashed;color:var(--muted)}.karticky.ukryt button.nal{background:var(--ok-sv);border-color:var(--ok);color:var(--ok)}
+.prep6{display:flex;gap:8px;margin:12px 0}.prep6 span{width:44px;height:64px;border:2px solid var(--ink);border-radius:8px;display:grid;place-items:end center;padding:6px;font:700 18px var(--f-mo);background:var(--card)}
+.prep6 span.on{place-items:start center;background:var(--t2n);color:#fff}
+.sloupec{display:flex;height:44px;border:2px solid var(--ink);border-radius:6px;overflow:hidden;margin:10px 0}
+.sloupec i,.vz{display:block}.vz{display:inline-block;width:18px;height:14px;vertical-align:-1px;border:1px solid var(--ink)}
+.c0{background:var(--tn2)}.c1{background:repeating-linear-gradient(45deg,var(--tn) 0 4px,var(--card) 4px 8px)}.c2{background:repeating-linear-gradient(90deg,var(--ink) 0 2px,var(--card) 2px 6px)}
+.nal,[data-tr] button{border-left-width:10px}.nal{display:inline-block;border:2px solid var(--ink);border-left-width:10px;border-radius:6px;padding:1px 8px;font-family:var(--f-mo);font-weight:700;white-space:nowrap}
+.tr-1{border-left-color:var(--t1)!important}.tr-logn{border-left-color:var(--tlog)!important;border-left-style:dashed!important}.tr-n{border-left-color:var(--tn)!important}.tr-n2{border-left-color:var(--tn2)!important;border-left-style:dotted!important}.tr-2n{border-left-color:var(--t2n)!important;border-left-style:double!important}
+
+.nastenka{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:22px}
+.dukaz,.karta{position:relative;background:var(--card);border:1px solid var(--line);padding:22px 18px 16px;border-radius:3px}
+.dukaz .c,.karta .c{font:700 14px var(--f-mo);color:var(--red);letter-spacing:.04em}
+.dukaz.prazdny{display:grid;place-items:center;min-height:150px;color:var(--muted);border-style:dashed}
+.karta{margin-bottom:18px}.karta li{margin:.25em 0}
+.tv{display:grid;grid-template-columns:minmax(0,1.4fr) auto minmax(0,1fr);gap:12px;align-items:center;padding:14px 0;border-bottom:1px dashed var(--line)}
+@media(max-width:760px){.tv{grid-template-columns:minmax(0,1fr)}}
+.prep{display:flex;border:2px solid var(--ink);border-radius:9px;overflow:hidden;width:max-content;max-width:100%}.prep button{border:0;border-radius:0;min-width:100px}
+.tv .fb{grid-column:1/-1;font-size:16px;font-weight:600}
+.slepe{display:grid;gap:8px;margin:8px 0}.slepe>div{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-bottom:1px dashed var(--line);padding-bottom:8px}
+.hraci{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.omyl{border-bottom:1px dashed var(--line);padding:8px 0 14px}.omyl label,.card>label{display:grid;gap:6px;margin-top:10px}
+.kod{font:700 clamp(20px,3.4vw,30px)/1.3 var(--f-mo);letter-spacing:.05em;border:3px solid var(--ink);padding:4px 12px;border-radius:8px;display:inline-block;margin:4px 8px 4px 0}
+.konec{text-align:center;overflow-x:clip}.konec>.razitko{font-size:clamp(34px,8vw,76px);padding:12px 22px 8px;border-width:6px;margin:10px 0 40px;animation:buch .5s ease-out}
+@keyframes buch{from{transform:scale(2.2) rotate(-14deg);opacity:0}to{transform:scale(1) rotate(-6deg);opacity:1}}
+@media(prefers-reduced-motion:reduce){.konec>.razitko{animation:none}*{scroll-behavior:auto!important}}
+.cisla{display:flex;justify-content:center;gap:clamp(18px,5vw,60px);flex-wrap:wrap;margin:10px 0 24px}
+.cisla div{font:700 clamp(34px,6vw,54px)/1 var(--f-h)}.cisla small{display:block;font:400 15px var(--f-tx);color:var(--muted)}
+.vlevo{text-align:left}
+.osa{display:grid;gap:10px;margin:14px 0}.osa>div{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:10px;align-items:center}
+.osa i{display:block;height:22px;background:var(--red);border:1px solid var(--ink);min-width:6px}.osa b{font-family:var(--f-mo)}
+@media(max-width:640px){.osa>div{grid-template-columns:minmax(0,1fr)}}
+.velke{font:600 15.5px/1.5 var(--f-mo);overflow-wrap:anywhere;background:var(--bg);border:1px dashed var(--line);border-radius:6px;padding:8px 10px;margin:6px 0}
+.dialog{position:fixed;inset:0;background:rgba(10,12,14,.6);display:grid;place-items:center;z-index:50;padding:16px}.dialog .card{max-width:480px;margin:0}
+footer{color:var(--muted);font-size:15px;padding:20px 0 40px}
+
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:center;margin-bottom:28px}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.obalka{position:relative;background:var(--ob);color:var(--ob-ink);border:1px solid var(--ob-l);border-radius:4px;padding:clamp(18px,3vw,30px);font-family:var(--f-mo);overflow:hidden}
+.obalka .ar{font-size:14.5px;letter-spacing:.06em}.obalka .cis{font-size:clamp(13px,1.5vw,16px);line-height:1.5;overflow-wrap:anywhere;margin:10px 0;opacity:.9}
+.obalka .razitko{color:var(--ob-r);border-color:currentColor;font-size:clamp(17px,2.4vw,24px);background:transparent}
+
+@media print{.top,footer,.dialog,button{display:none!important}.view{display:none!important}body[data-view=slozka] #v-slozka{display:block!important}body{background:#fff;color:#000;font-size:12pt}.karta{break-inside:avoid;border:1px solid #000}}
+
+.ilu{display:block;width:100%;height:auto;margin:10px 0;color:var(--ink)}.ilu text{font:600 13px var(--f-tx);fill:currentColor}.ilu text.m{fill:var(--muted);font-weight:400}
+.ikr{width:56px;height:36px;flex:none;color:var(--ink)}
+.priklad{border:2px solid var(--ok);border-radius:10px;padding:12px 16px;background:var(--ok-sv);margin-top:16px}.priklad .stitek{background:var(--ok)}
+.priklad details{margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}.priklad summary{cursor:pointer;font-weight:700;min-height:32px}
+.ukoly{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:4px}.ukoly li{padding-left:30px;position:relative}.ukoly li::before{content:"☐";position:absolute;left:4px}.ukoly li.ok{color:var(--ok);font-weight:600}.ukoly li.ok::before{content:"✓"}
+.pkstav{border:2px dashed var(--line);border-radius:8px;padding:10px 14px;margin-top:12px}
+.dvaobr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center}
+.faze4{display:flex;flex-wrap:wrap;gap:6px 4px;align-items:center;margin:10px 0;padding:0;list-style:none}.faze4 li{display:flex;align-items:center;gap:6px;font-weight:700}.faze4 .fz{margin:0}
+.faze4 small{font-weight:400;color:var(--muted)}
+.trasa{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;list-style:none;padding:0;margin:12px 0 0;counter-reset:tr}
+.trasa li{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);display:grid;grid-template-columns:56px minmax(0,1fr);gap:8px;align-items:center;font-size:15.5px;line-height:1.3}.trasa b{display:block}
+.karta{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px}.karta>*{grid-column:1}.karta>.ikr{grid-column:2;grid-row:1/span 2;width:84px;height:54px}.karta>ol{grid-column:1/-1}
+.vety{border:0;padding:0;margin:0}.vety legend{padding:0;margin-bottom:4px}.vety label{display:flex;gap:10px;border:2px solid var(--line);border-radius:8px;padding:8px 12px;margin-top:6px;cursor:pointer;background:var(--card)}.vety input{width:22px;height:22px;flex:none;margin-top:3px}
+.zona.nad{outline:4px dashed var(--acc)}.tl{display:inline-flex;align-items:center;min-height:44px;border-radius:8px;border:2px solid var(--ink);background:var(--card);padding:8px 16px;font-weight:700;cursor:pointer}.tl:focus-within{outline:3px solid var(--acc)}
+.tb td,.tb th{font-size:16px;white-space:nowrap}.tb td.vr{white-space:normal;min-width:240px;max-width:340px}.tb tr[data-kod]{cursor:pointer}.tb tr.vyb{background:var(--acc-sv)}
+.tb .s1{color:var(--ok);font-weight:700}.tb .s2{color:var(--acc);font-weight:700}.tb .s3{color:var(--red);font-weight:700}.var{color:var(--red);font-weight:600}
+.pruh{display:inline-block;width:120px;height:14px;border:1px solid var(--ink);vertical-align:-2px;background:var(--card)}.pruh i{display:block;height:100%;background:var(--ok)}
+.tx{border-left:4px solid var(--line);padding:6px 12px;margin:12px 0}.tx:focus{border-left-color:var(--acc);outline:2px solid var(--acc)}.tx p{margin:4px 0 8px}
+kbd{font:600 14px var(--f-mo);border:1px solid var(--ink);border-radius:4px;padding:1px 6px}
+header nav a.tl{flex:none;background:transparent;color:var(--hl-ink);border-color:color-mix(in srgb,var(--hl-ink) 45%,transparent);font-weight:600;font-size:15.5px;padding:6px 12px;text-decoration:none}
+@media print{details>*{display:block}.card{break-inside:auto;border:0;padding:0}h3{break-after:avoid}}
+.nacitani{background:#15171a;color:#e9e4d8;border-color:#353a42}.cas6{font:700 clamp(54px,10vw,96px)/1 var(--f-mo);margin:8px 0}.pruhn{height:16px;border:2px solid #e9e4d8;border-radius:8px;margin:10px 0 16px}.pruhn i{display:block;height:100%;width:12%;background:#e9e4d8}.nacitani .razitko{color:#ff8a75}
+
+/* ===== Spis 129 v2 · vzhled „DAA série“ =====
+   VOICE: stejný úřední spis s nadhledem, ale jako přednáška se slajdy: krátké věty, velké titulky.
+   IDEA: tmavá tabule, papírové karty s ručně kreslenými grafy (jako v knize Grokking Algorithms), červené razítko.
+   COLOUR: skoro černé pozadí, bílý text, jediný akcent červená. Papírové karty jsou světlé i v tmavém režimu.
+   TYPE: tučné bezpatkové titulky velkými písmeny, drobné prostrkané štítky, rukopis jen na papíře. Jen systémová písma (hra běží offline).
+   Tento soubor se vkládá ZA style.css a přepisuje jen to, co se mění. */
+:root,:root:not([data-theme=light]){color-scheme:dark;--panel:#141518;--pojem:#22171a;
+  --bg:#0f1012;--ink:#f3f1ec;--muted:#a9a8a3;--card:#18191c;--line:#303237;
+  --acc:#ff6166;--acc-sv:#2a1718;--hl:#09090a;--hl-ink:#f3f1ec;--ok:#6bd897;--ok-sv:#132a1c;
+  --red:#ff6166;--red-btn:#c7313a;--red-sv:#2c1416;--zl:#1d1e22;--ob:#e9e2d2;--ob-ink:#1d1a16;--ob-l:#b9ae95;--ob-r:#b0242b;
+  --f-h:"Montserrat","Inter","Segoe UI","Helvetica Neue",Arial,system-ui,sans-serif;--f-tx:"Inter","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --f-ruka:"Segoe Print","Bradley Hand","Chalkboard SE","Comic Neue","Comic Sans MS",cursive}
+:root[data-theme=light]{color-scheme:light;--panel:#f7f5f0;--pojem:#fbefef;
+  --bg:#f2f0eb;--ink:#141416;--muted:#55524c;--card:#ffffff;--line:#d8d3c8;
+  --acc:#c4262e;--acc-sv:#fbe8e8;--hl:#141416;--hl-ink:#f3f1ec;--ok:#1c6b3a;--ok-sv:#e2f1e6;
+  --red:#c4262e;--red-btn:#c4262e;--red-sv:#fbe4e4;--zl:#f6f3ec;--ob:#e9e2d2;--ob-ink:#1d1a16;--ob-l:#b9ae95;--ob-r:#b0242b}
+/* papír: světlá karta s vlastní sadou barev, i v tmavém režimu */
+.papir,.priklad,.tipobr,.hero-karta,.dukaz,.karta{--zl:#fbf1c7;--red-sv:#f8e0dd;--hl:#1c1b19;--hl-ink:#f8f5ee;--panel:#f1ece1;--pojem:#f6e6e3;--bg:#ece6d8;--ink:#1c1b19;--muted:#5a554b;--card:#f8f5ee;--line:#cbc2ae;--acc:#b8232b;--red:#b8232b;--ok:#1c6b3a;--ok-sv:#dfeee2;--acc-sv:#f6e3e1;color:var(--ink)}
+
+body{font-size:18px;letter-spacing:.005em}
+h1,h2,h3{font-family:var(--f-h);font-weight:800;letter-spacing:-.01em}
+h3{font-size:24px}h4{font-family:var(--f-h);font-weight:800}
+h5{font-family:var(--f-h);font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:15px;color:var(--muted)}
+.lim{color:var(--muted)}
+a{color:var(--acc)}
+button{border-radius:6px;border:2px solid color-mix(in srgb,var(--ink) 70%,transparent);font-family:var(--f-tx)}
+button.hl{background:var(--red-btn);border-color:var(--red-btn);color:#fff}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input[type=text],textarea,select{border-radius:6px;background:var(--panel)}
+input[type=range]{accent-color:var(--red-btn)}
+
+/* lišta */
+.top{background:var(--hl);border-bottom:1px solid #26272b}
+.logo{font:800 20px/1 var(--f-h);letter-spacing:.14em;text-transform:uppercase;display:flex;align-items:center;gap:12px}
+.logo::before{content:"KROK";font:800 13px/1 var(--f-h);letter-spacing:.12em;color:#ff6166;border:2px solid #ff6166;padding:6px 7px 5px;border-radius:3px}
+.stat button{border-radius:6px}
+nav button{border-radius:6px;font-weight:700;letter-spacing:.01em}
+nav button[aria-current=true]{background:#c7313a;color:#fff;border-color:#c7313a}
+
+/* titulky spisů */
+.kicker{display:flex;align-items:center;gap:14px;font:700 14px/1 var(--f-h);letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+.kicker .cislo2{font:800 26px/1 var(--f-h);color:#fff;background:var(--red-btn);padding:8px 10px 7px;border-radius:3px;letter-spacing:.02em}
+.kicker .cara{flex:0 1 160px;height:2px;background:var(--line)}
+.titul{font:900 clamp(38px,6.4vw,72px)/.95 var(--f-h);text-transform:uppercase;letter-spacing:-.02em;margin:0 0 12px}
+.titul em{font-style:normal;color:var(--red)}
+.podtitul{font:600 clamp(19px,2.2vw,24px)/1.3 var(--f-tx);margin:0 0 22px}
+.tagline{border-left:3px solid var(--red);padding-left:14px;font:700 13px/1.7 var(--f-h);letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+
+/* úvod: velký titulek vlevo, papírová karta s grafem vpravo */
+.hero2{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(20px,4vw,56px);align-items:center;margin:6px 0 30px}
+@media(max-width:900px){.hero2{grid-template-columns:minmax(0,1fr)}}
+.hero-karta{background:var(--card);border-radius:4px;padding:18px 18px 10px;transform:rotate(1.6deg);box-shadow:0 24px 50px rgba(0,0,0,.5),0 2px 0 rgba(0,0,0,.2);position:relative}
+:root[data-theme=light] .hero-karta,:root[data-theme=light] .papir,:root[data-theme=light] .priklad,:root[data-theme=light] .tipobr{box-shadow:0 12px 28px rgba(0,0,0,.14)}
+.hero-karta .ilu{margin:0}
+.obalka2{background:var(--ob);color:var(--ob-ink);border-radius:3px;padding:14px 16px;font-family:var(--f-mo);font-size:14px;line-height:1.5;margin-top:14px;position:relative;transform:rotate(-.8deg);box-shadow:0 14px 30px rgba(0,0,0,.4)}
+.obalka2 .cis{overflow-wrap:anywhere;opacity:.85;margin:6px 0}
+.obalka2 .razitko{color:var(--ob-r);font-size:15px;border-width:2px;top:auto;bottom:10px;right:12px}
+.ruka{font-family:var(--f-ruka)}
+.ilu.ruka text{font-family:var(--f-ruka);font-weight:400;font-size:14px}
+/* ručně kreslené čáry na papíře: lehké zvlnění */
+.papir .ilu :is(path,line,rect,circle,ellipse,polyline,polygon),.priklad .ilu :is(path,line,rect,circle,ellipse,polyline,polygon),.tipobr .ilu :is(path,line,rect,circle,ellipse,polyline,polygon),.hero-karta .ilu :is(path,line,rect,polyline){filter:url(#rucne)}
+
+/* karty a memo */
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px}
+.memo{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--red);border-radius:4px}
+.memo .hlav{color:var(--muted);letter-spacing:.06em}
+.razitko{font-family:var(--f-h);font-weight:900;color:var(--red);border-color:var(--red)}
+.podpis{font-family:var(--f-ruka);font-style:normal;color:var(--red)}
+.tvrzeni li::before{border-color:var(--red);color:var(--red);font-family:var(--f-h)}
+.bublina{background:var(--acc-sv);border:1px solid var(--line);border-radius:4px 16px 16px 16px}
+.zprava.info{background:var(--panel);border:1px solid var(--line)}
+
+/* zámek */
+.krok{border:1px solid var(--line);border-top:4px solid var(--red);border-radius:6px;background:var(--card)}
+.krok>h3,.krok h3:first-of-type{font:900 clamp(24px,3vw,32px)/1.05 var(--f-h);text-transform:uppercase}
+.krok .cislo{font:700 13px var(--f-h);letter-spacing:.18em;text-transform:uppercase;color:var(--red)}
+.fz{background:var(--red-btn);color:#fff;font-family:var(--f-h)}
+.faze h4{text-transform:uppercase;letter-spacing:.04em;font-size:19px}
+.navod>div{background:var(--zl);border-left:3px solid var(--red);border-radius:4px}
+.navod>div>b:first-child{font:800 13px var(--f-h);letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
+.navod>div b:not(:first-child),.navod>div :not(div)>b,.navod p b,.navod li b{display:inline;font:inherit;font-weight:700;letter-spacing:0;text-transform:none;color:inherit}
+.pokus{background:var(--panel);border-radius:6px}
+.pojem{border:0;border-left:5px solid var(--red);border-radius:4px;background:var(--pojem);font-size:19px}
+.pojem .stitek,.stitek{background:var(--red-btn);color:#fff;font-family:var(--f-h);letter-spacing:.16em}
+.tipy{background:var(--zl);border-left:3px solid var(--red);border-radius:4px}
+.rada{background:var(--acc-sv);border-left-color:var(--red)}
+.citace>div{border-radius:6px}.citace b{font-family:var(--f-h);font-weight:800}
+
+/* papírová karta řešeného příkladu */
+.priklad{background:var(--card);border:0;border-radius:3px;box-shadow:0 18px 40px rgba(0,0,0,.45);transform:rotate(-.35deg);padding:16px 20px;margin-top:20px;position:relative}
+.priklad::before{content:"";position:absolute;top:-10px;left:42%;width:90px;height:22px;background:rgba(255,97,102,.55);transform:rotate(-3deg)}
+.priklad .stitek{background:#1c1b19;color:#f8f5ee}
+.priklad summary{color:var(--ink)}
+.priklad pre.py{transform:rotate(.35deg)}
+
+/* obrázek k tipu */
+.tipobr{background:var(--card);border-radius:3px;padding:12px 16px;margin:10px 0 14px;box-shadow:0 14px 30px rgba(0,0,0,.4);transform:rotate(.4deg)}
+.tipobr figcaption{font-size:17px;margin-top:6px}
+.tipobr p.ruka{margin:2px 0 0;font-size:16px}
+.tipobr pre.py{font-size:14px}
+
+/* interaktivní ukázky */
+.widget{border:2px dashed var(--red);border-radius:6px;padding:12px 14px;margin:14px 0;background:var(--panel)}
+.wtit{font:800 13px/1 var(--f-h);letter-spacing:.16em;text-transform:uppercase;color:var(--red);margin-bottom:8px}
+.cer{color:var(--red)}
+.razky{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;align-items:flex-end}
+.razky .spis{width:40px;height:52px;border:2px solid var(--ink);border-radius:2px;background:var(--card);display:grid;gap:3px;padding:6px 5px;align-content:start}
+.razky .obal{width:58px;height:40px;border:2px solid var(--ink);border-radius:2px;background:var(--ob);display:grid;place-items:center}
+.razky i{display:block;height:12px;border:2px solid var(--red);border-radius:50%}
+.razky .obal i{width:22px;height:22px}
+.zav{display:grid;gap:10px;margin:10px 0}.zav>div{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:10px;align-items:center}
+.zav i{display:block;height:20px;background:var(--red);border-radius:2px;min-width:4px}.zav i.b{background:var(--tn)}.zav .t{font-family:var(--f-h);white-space:nowrap}
+@media(max-width:640px){.zav>div{grid-template-columns:minmax(0,1fr)}}
+.pap{border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:var(--card)}
+.papmriz{display:grid;gap:0;max-width:200px;border:2px solid var(--ink);margin:8px 0;background:#f8f5ee}
+.papmriz i{aspect-ratio:1;border:1px dashed #8d8676;min-height:10px}.papmriz i.on{background:var(--red)}
+.velkecislo{font:900 40px/1.2 var(--f-h);margin:8px 0}
+.seznampruh{position:relative;height:26px;border:2px solid var(--ink);border-radius:4px;margin:8px 0;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 10px)}
+.seznampruh i{position:absolute;top:-6px;bottom:-6px;width:6px;margin-left:-3px;background:var(--red);border-radius:2px}.seznampruh i.pryc{opacity:.25}
+.vec{display:grid;gap:8px;margin:10px 0}.vec>div{display:grid;grid-template-columns:auto minmax(0,1.4fr) minmax(0,1fr) minmax(110px,auto);gap:10px;align-items:center;border-bottom:1px dashed var(--line);padding-bottom:6px}
+.vec small{display:block;color:var(--muted);font-size:14px}.vec .pr{height:16px;background:var(--line);border-radius:2px;overflow:hidden}.vec .pr i{display:block;height:100%}
+.vec .c{text-align:right;font-family:var(--f-h)}
+@media(max-width:700px){.vec>div{grid-template-columns:auto minmax(0,1fr)}.vec .pr,.vec .c{grid-column:1/-1;text-align:left}}
+.vzorec{font:900 clamp(28px,5vw,44px)/1.2 var(--f-h);margin:6px 0 10px}.vzorec .skrt{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:4px;opacity:.45}
+.kuch{margin:6px 0 10px}.kuch li{color:var(--muted)}.kuch li.ok{color:var(--ink)}
+.nal{border-color:var(--ink)}
+
+/* nástěnka a složka zůstávají papírové */
+.dukaz,.karta{background:var(--card);box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.konec>.razitko{color:var(--red)}
+.cisla div{font-family:var(--f-h);font-weight:900}
+.osa i{background:var(--red)}
+
+/* úvod v2: kroky hry jako slajd */
+.trojka{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:10px 0 4px}
+.trojka>div{border:1px solid var(--line);border-top:3px solid var(--red);border-radius:4px;padding:12px 14px;background:var(--card)}
+.trojka b{display:block;font:900 30px/1 var(--f-h);color:var(--red);margin-bottom:6px}
+details.vic>summary{cursor:pointer;font-weight:700;min-height:40px}
+
+@media print{.priklad,.tipobr,.hero-karta{transform:none;box-shadow:none}}
+@media(prefers-reduced-motion:reduce){.priklad,.tipobr,.hero-karta,.obalka2{transform:none}}
+
+/* krok 0: rozcvička */
+.rozk h3{font:900 clamp(22px,2.8vw,28px)/1.1 var(--f-h);text-transform:uppercase}
+.stopky2{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;border-bottom:1px dashed var(--line);padding:6px 0}
+.stopky2 .cas{font:800 26px/1 var(--f-h);min-width:96px;text-align:right}
+@media(max-width:520px){.stopky2{grid-template-columns:minmax(0,1fr) auto}.stopky2 .cas{grid-column:1/-1;text-align:left}}
+.mapa0{display:grid;gap:8px;margin:8px 0}.mapa0>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px;border-bottom:1px dashed var(--line);padding:6px 0}
+@media(max-width:640px){.mapa0>div{grid-template-columns:minmax(0,1fr)}}
+.pravidla4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.pravidla4>div{border:1px solid var(--line);border-radius:4px;padding:6px 8px;background:var(--card)}.pravidla4 b{display:block}.pravidla4 small{display:block;color:var(--muted);font-size:13.5px}.pravidla4 .ilu{margin:4px 0 0}
+@media(max-width:760px){.pravidla4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.tipobr .ilu.ruka text{font-size:18px}.tipobr figcaption{font-size:16px}}
+/* ---------- Spis 63 000 (hra 2) v2 ---------- */
+.podil{display:flex;height:30px;border:2px solid var(--ink);border-radius:4px;overflow:hidden;margin:10px 0}.podil i{display:block;height:100%}.podil .pa{background:var(--tn)}.podil .pb{background:var(--tn2)}
+.rtgrada{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.rtg{min-width:62px;border:2px solid var(--line);border-radius:4px;padding:6px 8px;text-align:center;background:var(--card);font-weight:700}
+.rtg small{display:block;font-weight:400;font-size:13px;color:var(--muted)}.rtg.ne{border-color:var(--red)}.rtg.ano{border-color:var(--ok);background:var(--ok-sv)}.rtg.ted{outline:3px solid var(--red);outline-offset:1px}
+.kal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:360px}.kal b,.kal span{text-align:center;padding:4px 0;font-family:var(--f-ruka,inherit)}.kal span{border:1.5px solid var(--ink);border-radius:3px;background:var(--card)}
+.faze3{display:flex;border:2px solid var(--ink);border-radius:4px;overflow:hidden}.faze3 span{flex:1;padding:10px 8px;text-align:center;font-weight:700;border-right:2px dashed var(--ink);background:var(--card)}.faze3 span:last-child{border-right:0}.faze3 small{display:block;font-weight:400;color:var(--muted)}
+.odsaz .vn{background:linear-gradient(90deg,transparent 0 .2em,var(--tn2) .2em .45em,transparent .45em);display:inline-block}
+.pravidla4.p5{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.pravidla4.p5 .ilu{max-width:100%}
+.rozp td,.rozp th{min-width:44px}
+.nac2{margin-top:14px;transform:rotate(-.8deg);box-shadow:0 14px 30px rgba(0,0,0,.4);padding:16px 18px}.nac2 .cas6{font-size:clamp(44px,6vw,72px)}.nac2 .razitko{top:auto;bottom:10px;right:12px;font-size:15px}
+@media(prefers-reduced-motion:reduce){.nac2{transform:none}}
+/* ---------- rekurze, řazení, paměť (příprava, Spis 2002, domácí 3, test) v2 ---------- */
+.karty3{display:flex;align-items:flex-end;gap:8px;min-height:90px;margin:12px 0;flex-wrap:wrap}
+.karta3{display:inline-flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:40px;padding:4px 6px;border:2px solid var(--line);border-radius:4px;background:var(--card);font-weight:700}
+.karta3 i{display:block;width:16px;height:var(--h,20px);background:var(--tn);opacity:.55;border-radius:2px;margin-bottom:4px}
+.karta3.hot{background:var(--panel)}.karta3.cmp{border-color:var(--red);outline:3px solid var(--red);outline-offset:1px}.karta3.put{border-color:var(--ok);background:var(--ok-sv)}
+.hrom{margin:8px 0}.hrom>small{display:block;color:var(--muted)}.hrom>div{display:flex;flex-wrap:wrap;gap:6px;min-height:44px;align-items:center}
+.supl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}.supl span{border:2px solid var(--ink);border-radius:4px;padding:4px 6px;min-height:46px;background:var(--card);font-weight:700;text-align:center}
+.supl span small{display:block;font-weight:400;color:var(--muted);font-size:13px}.supl span.ted{outline:3px solid var(--red);outline-offset:1px;background:var(--zl)}
+.supl2{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:520px){.supl2{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.uctenka{max-width:340px;margin:0 auto;padding:14px 18px;background:var(--card);border:1.5px dashed var(--ink);font-family:var(--f-mo);font-size:15px;display:flex;flex-direction:column;gap:4px}.uctenka b{text-align:center;letter-spacing:.12em}.uctenka i{text-align:center;color:var(--muted);font-style:normal;font-size:13px}
+
+/* tisk: vždy světlé barvy, i když je zapnutý tmavý vzhled */
+@media print{:root,:root:not([data-theme=light]){color-scheme:light;--panel:#f7f5f0;--pojem:#fbefef;
+  --bg:#f2f0eb;--ink:#141416;--muted:#55524c;--card:#ffffff;--line:#d8d3c8;
+  --acc:#c4262e;--acc-sv:#fbe8e8;--hl:#141416;--hl-ink:#f3f1ec;--ok:#1c6b3a;--ok-sv:#e2f1e6;
+  --red:#c4262e;--red-btn:#c4262e;--red-sv:#fbe4e4;--zl:#f6f3ec;--ob:#e9e2d2;--ob-ink:#1d1a16;--ob-l:#b9ae95;--ob-r:#b0242b}body{background:#fff}.kicker .cislo2{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+/* ---------- stránka řady pro studenty ---------- */
+.rada8{list-style:none;padding:0;margin:24px 0;display:grid;gap:12px}
+.krok8{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:6px;padding:14px 16px}
+.krok8 .c8{font:900 34px/1 var(--f-h);color:var(--muted);min-width:34px;text-align:center}
+.krok8 b{display:block;font-family:var(--f-h);font-size:20px}.krok8 small{display:block;color:var(--muted)}.krok8 p{margin:4px 0}
+.stav8{display:inline-block;font:700 13px/1 var(--f-h);letter-spacing:.08em;text-transform:uppercase;padding:5px 8px;border-radius:3px;border:1.5px solid var(--line);color:var(--muted)}
+.krok8.st1{border-left-color:var(--tlog)}.krok8.st1 .stav8{border-color:var(--tlog);color:var(--ink)}
+.krok8.st2{border-left-color:var(--red)}.krok8.st2 .stav8{border-color:var(--red);color:var(--red)}
+.krok8.st3{border-left-color:var(--ok)}.krok8.st3 .stav8{border-color:var(--ok);color:var(--ok)}
+.krok8 a.tl{text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:2px solid var(--ink);border-radius:4px;color:var(--ink);font-weight:700}
+.krok8 a.tl.hl{background:var(--red-btn);border-color:var(--red-btn);color:#fff}
+@media(max-width:560px){.krok8{grid-template-columns:auto 1fr}.krok8 a.tl{grid-column:1/-1;justify-content:center}}
+
+/* učebnice po hrách: přehledové stránky */
+.uc-h2{font:900 30px/1.1 var(--f-h);margin:34px 0 6px}
+.uc-zamek{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--tlog);border-radius:6px;margin:10px 0;padding:0}
+.uc-zamek>summary{cursor:pointer;padding:14px 16px;display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;list-style:none}
+.uc-zamek>summary::-webkit-details-marker{display:none}
+.uc-zamek>summary::before{content:"▸";font-weight:900;color:var(--red)}.uc-zamek[open]>summary::before{content:"▾"}
+.uc-zamek>summary .spis{font:700 13px/1 var(--f-h);letter-spacing:.08em;text-transform:uppercase;color:var(--red)}
+.uc-zamek>summary b{font:800 20px/1.2 var(--f-h)}
+.uc-zamek>div{padding:4px 18px 16px;border-top:1px solid var(--line)}
+.uc-zamek h4{font:800 17px/1.2 var(--f-h);margin:14px 0 4px}
+.uc-hra{background:var(--panel,rgba(127,127,127,.12));border-radius:4px;padding:10px 12px;margin:12px 0}
+.uc-ref{font-weight:700}
+.uc-pojmy td{vertical-align:top}
+.uc-nav2{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0}
+.top .stat a.tl{margin-right:6px}
+@media print{.uc-zamek{break-inside:avoid}.uc-zamek>div{display:block}}
+.uc-zamek{scroll-margin-top:90px}@media (max-width:600px){.uc-zamek{scroll-margin-top:170px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="rucne" filterUnits="userSpaceOnUse" x="-2000" y="-2000" width="6000" height="6000"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter></defs></svg>
+<header class="top"><div class="wrap"><div class="logo">Učebnice · Složitost</div><div class="stat"><a class="tl" href="index.html">Učebnice</a><a class="tl" href="tahak.html">Tahák</a><button type="button" id="motiv">Světlý / tmavý</button></div></div></header>
+<main class="wrap uzky" id="kap" style="padding-top:26px;padding-bottom:60px"></main>
+
+<script>
+const UC_DOSTUPNE = 3;
+/* Ilustrace a schémata kreslená kódem (SVG). Barvy berou z proměnných stylu, takže fungují ve světlém i tmavém režimu.
+   Barvy a typy čar tříd složitosti jsou stejné jako v kurzu „Složitost algoritmů“. */
+const ILU = (() => {
+  const svg = (w, h, telo, popis, max) => `<svg class="ilu" viewBox="0 0 ${w} ${h}" role="img" aria-label="${popis}" style="max-width:${max || 560}px">${telo}</svg>`;
+  const T = (x, y, t, o = "") => `<text x="${x}" y="${y}" ${o}>${t}</text>`;
+  const TR = { c1: ["var(--t1)", "", "O(1)"], logn: ["var(--tlog)", "10 6", "O(log n)"], n: ["var(--tn)", "", "O(n)"], n2: ["var(--tn2)", "3 5", "O(n²)"], nlogn: ["var(--tnlog)", "12 4 3 4", "O(n log n)"], "2n": ["var(--t2n)", "2 4", "O(2ⁿ)"] };
+  /* každé SVG má vlastní značku šipky: společné id by v skryté části stránky šipky vypnulo */
+  let sipId = 0, SIP = "";
+  const sipkaNova = () => { SIP = "sip" + (++sipId); return `<defs><marker id="${SIP}" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>`; };
+
+  /* malá ikona křivky růstu (na spisové karty a mapu spisů) */
+  function krivka(k) {
+    const d = { c1: "M4 20L52 20", logn: "M4 32Q8 9 52 6", n: "M4 32L52 6", n2: "M4 32Q38 32 52 4", nlogn: "M4 32Q30 24 52 5", "2n": "M4 32Q45 33 48 3" }[k];
+    return `<svg class="ikr" viewBox="0 0 56 36" aria-hidden="true"><path d="M4 2V32H54" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".55"/><path d="${d}" fill="none" stroke="${TR[k][0]}" stroke-width="3.2" stroke-dasharray="${TR[k][1]}" stroke-linecap="round"/></svg>`;
+  }
+  /* graf z tabulky pokusu: body [x, y], spojnice a popisky hodnot */
+  function graf(body, o = {}) {
+    const W = 340, H = 196, L = 48, R = 16, Th = 18, B = 34;
+    if (!body.length) return svg(W, H, T(W / 2, H / 2, "Graf se nakreslí z vaší tabulky.", 'text-anchor="middle" class="m"'), "Prázdný graf", 460);
+    const p = [...body].sort((a, b) => a[0] - b[0]), mx = Math.max(...p.map(b => b[0])) * 1.08, my = Math.max(...p.map(b => b[1])) * 1.15 || 1;
+    const X = x => L + (W - L - R) * x / mx, Y = y => H - B - (H - B - Th) * y / my, tr = TR[o.tr || "n"];
+    const mriz = [0, .5, 1].map(f => `<line x1="${L}" x2="${W - R}" y1="${Y(my * f / 1.15)}" y2="${Y(my * f / 1.15)}" stroke="currentColor" opacity=".18"/>`).join("");
+    const cara = p.length > 1 ? `<polyline points="${p.map(b => X(b[0]).toFixed(1) + "," + Y(b[1]).toFixed(1)).join(" ")}" fill="none" stroke="${tr[0]}" stroke-width="3" stroke-dasharray="${tr[1]}"/>` : "";
+    const body2 = p.map(b => `<circle cx="${X(b[0])}" cy="${Y(b[1])}" r="5" fill="${tr[0]}" stroke="currentColor" stroke-width="1.5"/>${T(X(b[0]), Y(b[1]) - 9, HRAcele(b[1]), 'text-anchor="middle"')}${T(X(b[0]), H - B + 15, HRAcele(b[0]), 'text-anchor="middle" class="m"')}`).join("");
+    return svg(W, H, mriz + `<path d="M${L} ${Th - 6}V${H - B}H${W - R + 6}" fill="none" stroke="currentColor" stroke-width="1.5"/>` + cara + body2 + T(W - R, H - 4, o.x || "n", 'text-anchor="end" class="m"') + T(4, 12, o.y || "kroků", 'class="m"'),
+      "Graf: " + p.map(b => (o.x || "n") + " " + b[0] + " → " + b[1]).join(", "), 460);
+  }
+  const HRAcele = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  /* n hostů v kruhu, prvních k přípitků jako spojnice */
+  function kruh(n, k) {
+    const S = 110, r = 92, b = i => [S + r * Math.sin(2 * Math.PI * i / n), S - r * Math.cos(2 * Math.PI * i / n)];
+    let cary = "", c = 0;
+    for (let i = 0; i < n && c < k; i++) for (let j = i + 1; j < n && c < k; j++, c++) { const A = b(i), Bb = b(j); cary += `<line x1="${A[0].toFixed(1)}" y1="${A[1].toFixed(1)}" x2="${Bb[0].toFixed(1)}" y2="${Bb[1].toFixed(1)}"/>`; }
+    let lide = ""; for (let i = 0; i < n; i++) { const A = b(i); lide += `<circle cx="${A[0].toFixed(1)}" cy="${A[1].toFixed(1)}" r="${n > 16 ? 4 : 7}" fill="var(--card)" stroke="currentColor" stroke-width="2"/>`; }
+    return svg(220, 220, `<g stroke="var(--tn2)" stroke-width="${n > 16 ? .7 : 1.6}" opacity=".9">${cary}</g>${lide}`, `${n} hostů v kruhu, nakresleno ${k} přípitků`, 300);
+  }
+  /* půlení: pruhy, které se zkracují na polovinu */
+  function pruhy(rada) {
+    const W = 340, r = 22, m = Math.max(...rada);
+    return svg(W, rada.length * r + 6, rada.map((x, i) => `<rect x="86" y="${i * r + 4}" width="${Math.max(3, 244 * x / m)}" height="${r - 7}" fill="var(--tlog)" stroke="currentColor" stroke-width="1.2"/>${T(80, i * r + 16, HRAcele(x), 'text-anchor="end"')}${i ? T(4, i * r + 16, i + ".", 'class="m"') : ""}`).join(""), "Půlení: " + rada.join(" → "), 460);
+  }
+  /* strom možností pro 3 přepínače */
+  function strom() {
+    const y = [16, 58, 100, 142], x = (u, i) => 46 + (2 * i + 1) * 280 / (2 << u);
+    let c = "", b = "";
+    for (let u = 0; u < 3; u++) for (let i = 0; i < 1 << u; i++) for (const s of [0, 1]) c += `<line x1="${x(u, i)}" y1="${y[u]}" x2="${x(u + 1, 2 * i + s)}" y2="${y[u + 1]}"/>`;
+    for (let i = 0; i < 8; i++) b += `<circle cx="${x(3, i)}" cy="${y[3]}" r="5" fill="var(--t2n)" stroke="currentColor"/>` + T(x(3, i), y[3] + 20, i.toString(2).padStart(3, "0"), 'text-anchor="middle" style="font-size:11.5px"');
+    const pop = ["1. přepínač", "2. přepínač", "3. přepínač"].map((t, i) => T(2, (y[i] + y[i + 1]) / 2 + 4, t, 'class="m" style="font-size:11.5px"')).join("");
+    return svg(340, 172, `<g stroke="currentColor" stroke-width="1.6">${c}</g><circle cx="186" cy="${y[0]}" r="5" fill="currentColor"/>${b}${pop}`, "Strom možností: každý ze tří přepínačů zdvojnásobí počet kombinací, dole je jich 8", 480);
+  }
+  /* stejný program na dvou počítačích: jiné stopky, stejné počítadlo */
+  function stopky() {
+    const pc = (x, n, t) => `<rect x="${x}" y="8" width="140" height="74" rx="8" fill="var(--card)" stroke="currentColor" stroke-width="2"/>${T(x + 70, 30, n, 'text-anchor="middle"')}${T(x + 70, 52, "stopky", 'text-anchor="middle" class="m"')}${T(x + 70, 72, t, 'text-anchor="middle" style="font-size:16px"')}<line x1="${x + 70}" y1="82" x2="${x + 70}" y2="104" stroke="currentColor" stroke-width="2" marker-end="url(#${SIP})"/>`;
+    const def = sipkaNova();
+    return svg(340, 150, def + pc(14, "školní počítač", "0,1 s") + pc(186, "herní počítač", "0,001 s") + `<rect x="14" y="106" width="312" height="38" rx="8" fill="var(--zl)" stroke="currentColor" stroke-width="2"/>${T(170, 130, "počítadlo kroků: 1 000 000 na obou", 'text-anchor="middle"')}`, "Stejný program na dvou počítačích: stopky ukazují 0,1 s a 0,001 s, počítadlo kroků na obou 1 000 000", 460);
+  }
+  /* průchody cyklu for i in range(4) */
+  function pruchody() {
+    return svg(340, 64, [0, 1, 2, 3].map(i => `<rect x="${20 + i * 78}" y="6" width="64" height="36" rx="6" fill="var(--card)" stroke="currentColor" stroke-width="2"/>${T(52 + i * 78, 30, "i = " + i, 'text-anchor="middle"')}${T(52 + i * 78, 58, (i + 1) + ". průchod", 'text-anchor="middle" class="m" style="font-size:11.5px"')}`).join(""), "Cyklus for i in range(4): i nabývá hodnot 0, 1, 2, 3, tedy čtyři průchody", 460);
+  }
+  /* razítka pro n = 4: čtyři dvojice a jedno navíc */
+  function razitka() {
+    let s = ""; for (let i = 0; i < 4; i++) s += `<rect x="${10 + i * 66}" y="8" width="54" height="40" rx="5" fill="var(--card)" stroke="currentColor" stroke-width="1.6"/><circle cx="${27 + i * 66}" cy="28" r="8" fill="var(--tn)"/><circle cx="${47 + i * 66}" cy="28" r="8" fill="var(--tn)"/>${T(37 + i * 66, 64, "spis " + (i + 1), 'text-anchor="middle" class="m" style="font-size:11.5px"')}`;
+    return svg(340, 70, s + `<rect x="278" y="8" width="52" height="40" rx="5" fill="var(--zl)" stroke="currentColor" stroke-width="1.6"/><circle cx="304" cy="28" r="8" fill="var(--tn)"/>${T(304, 64, "obálka", 'text-anchor="middle" class="m" style="font-size:11.5px"')}`, "Čtyři spisy po dvou razítkách a jedno razítko na obálku: 2 + 2 + 2 + 2 + 1 = 9", 460);
+  }
+  /* nejlepší a nejhorší případ na osmi kartách */
+  function pripady() {
+    const rad = (y, kde, pop) => { let s = T(2, y + 17, pop, 'style="font-size:12px"'); for (let i = 0; i < 8; i++) { const ot = kde < 0 || i <= kde, nal = i === kde; s += `<rect x="${118 + i * 27}" y="${y}" width="22" height="26" rx="3" fill="${nal ? "var(--ok-sv)" : "var(--card)"}" stroke="currentColor" stroke-width="1.5" ${ot ? "" : 'stroke-dasharray="3 3" opacity=".55"'}/>` + (ot ? T(129 + i * 27, y + 18, nal ? "✓" : "✗", 'text-anchor="middle"') : ""); } return s; };
+    return svg(340, 110, rad(4, 0, "nejlepší: 1 otočení") + rad(40, 7, "nejhorší: 8 otočení") + rad(76, -1, "není tam: 8 otočení"), "Osm karet: nejlepší případ jedno otočení, nejhorší případ osm otočení, a osm i tehdy, když karta chybí", 460);
+  }
+  /* tam (násobení) a zpátky (rozklad) */
+  function tamZpet() {
+    const box = (x, y, w, t) => `<rect x="${x}" y="${y}" width="${w}" height="32" rx="6" fill="var(--card)" stroke="currentColor" stroke-width="2"/>${T(x + w / 2, y + 21, t, 'text-anchor="middle"')}`;
+    const def = sipkaNova();
+    return svg(340, 150, def + T(4, 14, "TAM", 'class="m"') + box(4, 22, 50, "89") + T(64, 43, "·") + box(76, 22, 50, "97") + `<line x1="134" y1="38" x2="232" y2="38" stroke="var(--ok)" stroke-width="3" marker-end="url(#${SIP})"/>` + T(183, 30, "1 násobení", 'text-anchor="middle" style="font-size:12px"') + box(240, 22, 94, "8 633")
+      + T(4, 84, "ZPÁTKY", 'class="m"') + box(4, 92, 94, "8 633") + `<line x1="106" y1="108" x2="232" y2="108" stroke="var(--red)" stroke-width="3" stroke-dasharray="5 5" marker-end="url(#${SIP})"/>` + T(169, 100, "88 pokusů", 'text-anchor="middle" style="font-size:12px"') + T(169, 124, ": 2? : 3? : 4? …", 'text-anchor="middle" class="m" style="font-size:11.5px"') + box(240, 92, 94, "89 · 97"), "Tam: 89 krát 97 je 8 633 jedním násobením. Zpátky: najít 89 a 97 z čísla 8 633 zkoušením stojí 88 pokusů", 480);
+  }
+  /* křivky růstu pro vyzkoušené nálepky, n = 1 až 32, osa y oříznutá na 64 kroků */
+  function krivky(klice) {
+    const W = 340, H = 230, L = 40, R = 14, Th = 20, B = 30, MY = 64, X = n => L + (W - L - R) * (n - 1) / 31, Y = v => H - B - (H - B - Th) * Math.min(v, MY) / MY;
+    const F = { c1: n => 1, logn: n => Math.log2(n), n: n => n, n2: n => n * n, "2n": n => 2 ** n };
+    let s = `<path d="M${L} ${Th - 8}V${H - B}H${W - R + 6}" fill="none" stroke="currentColor" stroke-width="1.5"/>` + [16, 32, 48, 64].map(v => `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".15"/>${T(L - 6, Y(v) + 4, v, 'text-anchor="end" class="m" style="font-size:11.5px"')}`).join("") + [1, 8, 16, 24, 32].map(n => T(X(n), H - B + 15, n, 'text-anchor="middle" class="m" style="font-size:11.5px"')).join("") + T(W - R, H - 2, "n", 'text-anchor="end" class="m"') + T(2, 12, "kroků (osa končí na 64)", 'class="m"');
+    klice.forEach((k, m) => {
+      let d = "";
+      for (let n = 1; n <= 32; n += .25) { const v = F[k](n); d += (d ? "L" : "M") + X(n).toFixed(1) + " " + Y(v).toFixed(1); if (v >= MY) break; }
+      const lx = 8 + (m % 3) * 112, ly = H + 14 + Math.floor(m / 3) * 22;
+      s += `<path d="${d}" fill="none" stroke="${TR[k][0]}" stroke-width="3" stroke-dasharray="${TR[k][1]}"/><line x1="${lx}" x2="${lx + 34}" y1="${ly}" y2="${ly}" stroke="${TR[k][0]}" stroke-width="3" stroke-dasharray="${TR[k][1]}"/>` + T(lx + 40, ly + 4, TR[k][2], 'style="font-size:12.5px"');
+    });
+    if (!klice.length) s += T(W / 2, H / 2, "Křivky přibývají, jak zkoušíte nálepky.", 'text-anchor="middle" class="m"');
+    return svg(W, H + 50, s, "Graf růstu pro vyzkoušené nálepky: " + klice.map(k => TR[k][2]).join(", "), 520);
+  }
+  /* mřížka r × c: vnořené cykly jako obdélník; trojuhelnik = jen dvojice i < j */
+  function mrizka(r, c, o = {}) {
+    const a = Math.min(26, Math.floor(250 / Math.max(c, 1))), x0 = 70, y0 = 26; let s = "", poc = 0;
+    for (let i = 0; i < r; i++) for (let j = 0; j < c; j++) { const plne = !o.trojuhelnik || j > i; if (plne) poc++; s += `<rect x="${x0 + j * a}" y="${y0 + i * a}" width="${a - 3}" height="${a - 3}" rx="3" fill="${plne ? "var(--" + (o.barva || "tn2") + ")" : "var(--card)"}" stroke="currentColor" stroke-width="1.2" ${plne ? "" : 'stroke-dasharray="3 3" opacity=".6"'}/>`; }
+    return svg(340, y0 + r * a + 8, T(x0, 16, o.nahore || c + " průchodů vnitřního cyklu", 'class="m" style="font-size:12px"') + T(4, y0 + r * a / 2 + 4, o.vlevo || r + "× vnější", 'class="m" style="font-size:12px"') + s, o.popis || `Mřížka ${r} krát ${c}: ${poc} průchodů`, 460);
+  }
+  /* úseky kódu za sebou: délka pruhu = počet průchodů */
+  function useky(casti) {
+    const m = Math.max(...casti.map(c => c[1])), r = 30;
+    return svg(340, casti.length * r + 6, casti.map((c, i) => `<rect x="118" y="${i * r + 4}" width="${Math.max(3, 150 * c[1] / m)}" height="${r - 10}" fill="var(--${c[2] || "tn"})" stroke="currentColor" stroke-width="1.2"/>${T(112, i * r + 19, c[0], 'text-anchor="end" style="font-size:12px"')}${T(124 + Math.max(3, 150 * c[1] / m), i * r + 19, HRAcele(c[1]))}`).join(""), "Úseky kódu: " + casti.map(c => c[0] + " " + c[1]).join(", "), 480);
+  }
+  /* strom volání fib(n); zvyrazni = hodnota n, jejíž uzly se vybarví (opakovaná práce). Kreslí se po patrech frontou. */
+  function stromFib(n, o = {}) {
+    const uzly = [{ n, h: 0, rodic: -1 }];
+    for (let i = 0; i < uzly.length; i++) if (uzly[i].n >= 2) { uzly.push({ n: uzly[i].n - 1, h: uzly[i].h + 1, rodic: i }); uzly.push({ n: uzly[i].n - 2, h: uzly[i].h + 1, rodic: i }); }
+    uzly.forEach((u, i) => { u.deti = uzly.map((v, j) => v.rodic === i ? j : -1).filter(j => j >= 0); });
+    /* listy dostanou pořadí zleva doprava (průchod do hloubky se zásobníkem), vnitřní uzel stojí nad středem svých dětí */
+    let list = 0; const zas = [[0, 0]], sx = 40;
+    while (zas.length) { const t = zas[zas.length - 1], u = uzly[t[0]]; if (!u.deti.length) { u.x = list++ * sx + 24; zas.pop(); } else if (t[1] < u.deti.length) zas.push([u.deti[t[1]++], 0]); else { u.x = (uzly[u.deti[0]].x + uzly[u.deti[1]].x) / 2; zas.pop(); } }
+    const vy = 46, W = list * sx + 8, Hm = Math.max(...uzly.map(u => u.h));
+    const cary = uzly.filter(u => u.rodic >= 0).map(u => `<line x1="${uzly[u.rodic].x}" y1="${uzly[u.rodic].h * vy + 30}" x2="${u.x}" y2="${u.h * vy + 8}" stroke="currentColor" stroke-width="1.4"/>`).join("");
+    const body = uzly.map(u => { const z = o.zvyrazni === u.n, zakl = u.n < 2; return `<rect x="${u.x - 17}" y="${u.h * vy + 8}" width="34" height="22" rx="5" fill="${z ? "var(--tn2)" : "var(--card)"}" stroke="currentColor" stroke-width="${z ? 2.4 : 1.4}" ${zakl && !z ? 'stroke-dasharray="4 3"' : ""}/>${T(u.x, u.h * vy + 24, "f(" + u.n + ")", 'text-anchor="middle" style="font-size:12px"')}`; }).join("");
+    return svg(W, Hm * vy + 38, cary + body, `Strom volání fib(${n}): ${uzly.length} volání` + (o.zvyrazni != null ? `, zvýrazněná jsou volání fib(${o.zvyrazni})` : ""), Math.min(720, W * 1.5));
+  }
+  /* zásobník volání: rámce naskládané na sobě, nahoře ten, který právě běží */
+  function zasobnik(ramce, o = {}) {
+    const r = 26, W = 300, n = ramce.length;
+    return svg(W, n * r + 30, ramce.map((t, i) => { const y = (n - 1 - i) * r + 4, vrch = i === n - 1; return `<rect x="70" y="${y}" width="150" height="${r - 4}" rx="3" fill="${vrch ? "var(--tn)" : "var(--card)"}" stroke="currentColor" stroke-width="1.4"/>${T(145, y + 16, t, `text-anchor="middle" style="font-size:12.5px${vrch ? ";fill:#fff" : ""}"`)}${vrch ? T(228, y + 16, "právě běží", 'class="m" style="font-size:12px"') : i === 0 ? T(228, y + 16, "čeká nejdéle", 'class="m" style="font-size:12px"') : ""}`; }).join("") + T(145, n * r + 22, o.popis || "zásobník volání (call stack)", 'text-anchor="middle" class="m" style="font-size:12px"'), "Zásobník volání, odspodu: " + ramce.join(", "), 420);
+  }
+  /* patra slévání: n karet, na každém patře dvakrát delší seřazené úseky; vpravo práce na patře */
+  function patra(n) {
+    const W = 440, sx = 300 / n, r = 30; let radky = "", p = 0;
+    for (let v = 1; v <= n; v *= 2, p++) {
+      const y = p * r + 4;
+      for (let i = 0; i < n / v; i++) radky += `<rect x="${40 + i * v * sx + 1.5}" y="${y}" width="${v * sx - 3}" height="${r - 10}" rx="3" fill="${v === 1 ? "var(--card)" : "var(--tn)"}" fill-opacity="${v === 1 ? 1 : .25 + .75 * p / Math.log2(n)}" stroke="currentColor" stroke-width="1.3"/>`;
+      radky += T(34, y + 15, p ? p + "." : "", 'text-anchor="end" class="m"') + T(350, y + 15, p ? n + " přesunů" : "start", 'class="m" style="font-size:12px"');
+    }
+    return svg(W, p * r + 4, radky, `Patra slévání pro ${n} karet: ${p - 1} patra, na každém ${n} přesunů`, 560);
+  }
+  /* rentgen: jeden řádek kódu a cyklus, který se v něm skrývá */
+  function rentgen() {
+    const def = sipkaNova(); let b = "";
+    for (let i = 0; i < 4; i++) b += `<rect x="${12 + i * 82}" y="76" width="72" height="30" rx="5" fill="var(--card)" stroke="var(--red)" stroke-width="1.6" stroke-dasharray="${i === 3 ? "3 3" : ""}"/>` + T(48 + i * 82, 96, i === 3 ? "…" : "x == s[" + i + "]?", 'text-anchor="middle" style="font-size:11.5px"');
+    return svg(340, 114, def + `<rect x="60" y="6" width="220" height="32" rx="6" fill="#191b1f" stroke="currentColor"/>` + T(170, 27, "if x in s:", 'text-anchor="middle" style="fill:#eee7d8;font-family:var(--f-mo)"') + `<line x1="170" y1="40" x2="170" y2="70" stroke="var(--red)" stroke-width="2.5" stroke-dasharray="5 4" marker-end="url(#${SIP})"/>` + T(182, 60, "uvnitř je cyklus", 'class="m" style="font-size:12px"') + b, "Řádek if x in s skrývá cyklus: porovnání x s každým prvkem seznamu", 480);
+  }
+  return { patra, stromFib, zasobnik, mrizka, useky, rentgen, krivka, graf, kruh, pruhy, strom, stopky, pruchody, razitka, pripady, tamZpet, krivky, TR };
+})();
+
+/* Spis 129 v2: interaktivní ukázky v řešených příkladech a obrázky k tipům.
+   Nápady podle knih (převyprávěné, ne citované): Grokking Algorithms (skládání papíru, Bob z NASA, telefonní seznam),
+   Algorithms to Live By (večírek a nálepky O), Průvodce labyrintem algoritmů (kuchařka, tabulka času),
+   Algorithms Unlocked (rychlý počítač proti dobrému postupu), The Golden Ticket (ověřit je snadné, najít těžké).
+   Ukázky se vkládají do textu jako <div data-w="jmeno"></div> a oživí se samy, jakmile se objeví na stránce.
+   Do postupu ani do odpovědí nezasahují. */
+const W2 = (() => {
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const cele = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  const des = (x, d = 1) => x.toFixed(d).replace(".", ",");
+  const q = (s, k) => k.querySelector(s), qa = (s, k) => [...k.querySelectorAll(s)];
+  const tl = (pole, akt, attr) => pole.map(x => `<button type="button" ${attr}="${x}" aria-pressed="${String(x) === String(akt)}">${typeof x === "number" ? cele(x) : esc(x)}</button>`).join("");
+  /* čas v sekundách → čitelný text (s „krát stáří vesmíru“ pro opravdu velká čísla) */
+  const cis = x => x < 10 && Math.abs(x - Math.round(x)) > 0.05 ? des(x, 1) : cele(x);
+  function cas(s) {
+    if (!isFinite(s)) return "nekonečně";
+    if (s <= 0) return "0 s";
+    if (s < 1e-6) return cis(s * 1e9) + " ns";
+    if (s < 1e-3) return cis(s * 1e6) + " µs";
+    if (s < 1) return cis(s * 1e3) + " ms";
+    if (s < 60) return cis(s) + " s";
+    if (s < 3600) return cis(s / 60) + " min";
+    if (s < 86400) return cis(s / 3600) + " h";
+    const tvar = (x, f) => { const t = cis(x); return t + " " + (t.includes(",") ? f[3] : t === "1" ? f[0] : ["2", "3", "4"].includes(t) ? f[1] : f[2]); };
+    if (s < 3.156e7) return tvar(s / 86400, ["den", "dny", "dní", "dne"]);
+    const r = s / 3.156e7;
+    if (r < 1e6) return tvar(r, ["rok", "roky", "let", "roku"]);
+    if (r < 1.4e10) return cele(r / 1e6) + " milionů let";
+    const e = Math.log10(r / 1.38e10);
+    return e < 6 ? cele(r / 1.38e10) + "× stáří vesmíru" : "10" + "⁰¹²³⁴⁵⁶⁷⁸⁹".split("").reduce((a, c, i) => a.split(String(i)).join(c), String(Math.floor(e))) + "× stáří vesmíru";
+  }
+  const sup = n => String(n).replace(/\d/g, d => "⁰¹²³⁴⁵⁶⁷⁸⁹"[d]);
+  /* čas ze dvojkového exponentu (2^k kroků při rychlosti v krocích za sekundu) */
+  const cas2 = (k, v) => k < 900 ? cas(2 ** k / v) : "10" + sup(Math.floor(k * Math.log10(2) - Math.log10(v) - Math.log10(3.156e7 * 1.38e10))) + "× stáří vesmíru";
+
+  /* oslovení: hra pro tým vyká, domácí hra tyká (W2.tykat = true) */
+  let ty = false; const V = (vy, tyk) => ty ? tyk : vy;
+  const W = {};
+  /* ---------- Spis 1 · revizor ve vlaku: jeden vagón = jeden krok ---------- */
+  W.vlak = el => {
+    let n = 6, k = 0;
+    const kresli = () => {
+      const sirka = 50, svg = `<svg class="ilu ruka" viewBox="0 0 ${n * (sirka + 8) + 70} 92" role="img" aria-label="Vlak s ${n} vagóny, zkontrolováno ${k}">
+        <rect x="4" y="22" width="52" height="42" rx="8" fill="var(--red)" stroke="currentColor" stroke-width="2"/><text x="30" y="49" text-anchor="middle" style="fill:#fff;font-weight:800">LOK</text>
+        ${Array.from({ length: n }, (_, i) => { const x = 64 + i * (sirka + 8), hot = i < k, ted = i === k - 1; return `<rect x="${x}" y="26" width="${sirka}" height="38" rx="5" fill="${ted ? "var(--red)" : hot ? "var(--pojem)" : "var(--card)"}" stroke="currentColor" stroke-width="2"/><circle cx="${x + 12}" cy="70" r="5" fill="currentColor"/><circle cx="${x + sirka - 12}" cy="70" r="5" fill="currentColor"/><text x="${x + sirka / 2}" y="50" text-anchor="middle">${hot ? "✓" : i + 1}</text>`; }).join("")}
+        <line x1="4" y1="80" x2="${n * (sirka + 8) + 66}" y2="80" stroke="currentColor" stroke-width="2"/></svg>`;
+      el.innerHTML = `<div class="wtit">Vyzkoušej · revizor ve vlaku</div>
+        <div class="rady">vagónů ${tl([4, 6, 8], n, "data-n")}</div>${svg}
+        <div class="rady"><button type="button" class="hl" data-k>Zkontrolovat další vagón</button><button type="button" data-v>Celý vlak</button><button type="button" data-r>Znovu</button></div>
+        <div class="citace"><div><small>vagónů (to je n)</small><b>${n}</b></div><div><small>kontrol (kroků)</small><b>${k}</b></div></div>
+        <p class="lim">${k === n ? `Hotovo: ${n} vagónů, ${n} kontrol. Dvakrát delší vlak by znamenal dvakrát víc kontrol, ať revizor chodí jakkoli rychle.` : "Jedna kontrola je jeden krok. Počítáme kroky, ne minuty."}</p>`;
+    };
+    el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.n) { n = +b.dataset.n; k = 0; } else if (b.hasAttribute("data-k")) k = Math.min(n, k + 1); else if (b.hasAttribute("data-v")) k = n; else if (b.hasAttribute("data-r")) k = 0; kresli(); });
+    kresli();
+  };
+  /* ---------- Spis 1 · razítkovač: pevná část + část na kus ---------- */
+  W.razitka = el => {
+    let n = 4;
+    el.innerHTML = `<div class="wtit">Vyzkoušej · razítkovač</div><label class="pole"><span>spisů n</span><input type="range" min="0" max="12" value="${n}" data-n aria-label="Počet spisů"></label><div data-wout></div>`;
+    const kresli = () => {
+      const body = Array.from({ length: 13 }, (_, i) => [i, 2 * i + 1]), X = i => 40 + i * 26, Y = v => 150 - v * 5;
+      q("[data-wout]", el).innerHTML = `<p>spisů n = <b>${n}</b></p>
+        <div class="razky" aria-hidden="true">${Array.from({ length: n }, () => `<span class="spis"><i></i><i></i></span>`).join("")}<span class="obal"><i></i></span></div>
+        <p><b>${n}</b> spisů × 2 razítka + 1 obálka = <b class="cer">${2 * n + 1}</b> razítek</p>
+        <svg class="ilu ruka" viewBox="0 0 400 175" role="img" aria-label="Graf: počet razítek roste po přímce, 2 krát n plus 1">
+          <line x1="40" y1="150" x2="370" y2="150" stroke="currentColor" stroke-width="2"/><line x1="40" y1="150" x2="40" y2="12" stroke="currentColor" stroke-width="2"/>
+          <polyline points="${body.map(b => X(b[0]) + "," + Y(b[1])).join(" ")}" fill="none" stroke="var(--tn)" stroke-width="3"/>
+          ${body.map(b => `<circle cx="${X(b[0])}" cy="${Y(b[1])}" r="${b[0] === n ? 7 : 3.5}" fill="${b[0] === n ? "var(--red)" : "var(--tn)"}"/>`).join("")}
+          <text x="${X(n) + 10}" y="${Y(2 * n + 1) - 6}">${2 * n + 1}</text><text x="372" y="166" text-anchor="end" class="m">spisů n</text><text x="46" y="20" class="m">razítek</text>
+          <text x="46" y="${Y(1) - 6}" class="m">i pro 0 spisů: 1 (obálka)</text></svg>
+        <p class="lim">Body leží na přímce: každý spis přidá 2 razítka (to je číslo před n), obálka je jen jedna (přívažek). Proto je to <b>lineární růst</b>.</p>`;
+    };
+    el.addEventListener("input", e => { if (e.target.matches("[data-n]")) { n = +e.target.value; kresli(); } });
+    kresli();
+  };
+  /* ---------- Spis 2 · závod: rychlý počítač proti dobrému postupu ---------- */
+  W.zavod = el => {
+    let n = 1000;
+    const kresli = () => {
+      const a = n * (n - 1) / 2 / 1e12, b = n / 1e7, mx = Math.max(a, b), sir = t => Math.max(1.5, 100 * Math.log10(1 + t * 1e9) / Math.log10(1 + mx * 1e9));
+      el.innerHTML = `<div class="wtit">Vyzkoušej · závod, který rozhodne algoritmus</div>
+        <p>Dva týmy kontrolují playlist s n skladbami. <b>Tým A</b> si koupil superpočítač, <b>stokrát tisíc</b> rychlejší než školní, ale porovnává každou skladbu s každou. <b>Tým B</b> má obyčejný školní počítač a chytřejší postup, který projde playlist jen jednou.</p>
+        <div class="rady">skladeb n ${tl([100, 10000, 1000000, 100000000], n, "data-n")}</div>
+        <div class="zav"><div><span><b>A · superpočítač</b> 10¹² kroků/s, n·(n−1)/2 kroků</span><i style="width:${sir(a)}%"></i><b class="t">${cas(a)}</b></div>
+          <div><span><b>B · školní počítač</b> 10⁷ kroků/s, n kroků</span><i style="width:${sir(b)}%" class="b"></i><b class="t">${cas(b)}</b></div></div>
+        <p class="zprava ${a < b ? "info" : "ok"}">${a < b ? "Pro malý playlist vyhrává superpočítač. " + V("Zkuste větší n.", "Zkus větší n.") : a / b < 10 ? "Skoro remíza. Ještě větší n?" : `Vyhrál školní počítač, a to ${cele(a / b)}× rychleji. Lepší postup porazil stotisíckrát rychlejší stroj.`}</p>
+        <p class="lim">Podobný závod popisuje Thomas Cormen v knize <i>Algorithms Unlocked</i>. Šířka pruhů je v logaritmickém měřítku.</p>`;
+    };
+    el.addEventListener("click", e => { const b = e.target.closest("[data-n]"); if (b) { n = +b.dataset.n; kresli(); } });
+    kresli();
+  };
+  /* ---------- Spis 3 · kreslit po jednom, nebo překládat papír ---------- */
+  W.papir = el => {
+    let cil = 16, kres = 0, prel = 0;
+    const mrizka = (k, bar) => { const sl = 2 ** Math.ceil(k / 2), ra = 2 ** Math.floor(k / 2); return `<div class="papmriz" style="grid-template-columns:repeat(${sl},1fr);aspect-ratio:${sl}/${ra};--b:${bar}">${Array.from({ length: Math.min(64, sl * ra) }, () => "<i></i>").join("")}</div>`; };
+    const kresli = () => {
+      const pol = 2 ** prel, hot1 = kres >= cil, hot2 = pol >= cil, maxF = Math.log2(cil);
+      el.innerHTML = `<div class="wtit">Vyzkoušej · políčka na papíře</div>
+        <p>Úkol: rozdělit papír na <b>${cele(cil)}</b> políček. Jedna operace je buď nakreslení jednoho políčka, nebo jedno přeložení papíru.</p>
+        <div class="rady">políček ${tl([16, 1024], cil, "data-c")}</div>
+        <div class="dva"><div class="pap"><b>Kreslím po jednom</b>${cil <= 64 ? `<div class="papmriz" style="grid-template-columns:repeat(4,1fr)">${Array.from({ length: cil }, (_, i) => `<i class="${i < kres ? "on" : ""}"></i>`).join("")}</div>` : `<div class="velkecislo">${cele(kres)}</div>`}
+          <div class="rady"><button type="button" data-k ${hot1 ? "disabled" : ""}>Nakreslit políčko</button><button type="button" data-kk ${hot1 ? "disabled" : ""}>Kreslit až do konce</button></div><p>operací: <b class="cer">${cele(kres)}</b></p></div>
+        <div class="pap"><b>Překládám papír</b>${prel <= 6 ? mrizka(prel, prel) : `<div class="velkecislo">${cele(pol)}</div>`}
+          <div class="rady"><button type="button" class="hl" data-p ${hot2 ? "disabled" : ""}>Přeložit</button></div><p>políček: <b>${cele(Math.min(pol, cil))}</b> · operací: <b class="cer">${prel}</b></p></div></div>
+        <button type="button" data-r>Znovu</button>
+        <p class="lim">${hot1 && hot2 ? `Po jednom ${cele(cil)} operací, překládáním ${maxF}. Každé přeložení zdvojnásobí počet políček, takže stačí tolik přeložení, kolikrát jde zdvojit jedničku, než dojde k ${cele(cil)}. To je logaritmus.` : V("Dokončete obě metody a porovnejte počty operací.", "Dokonči obě metody a porovnej počty operací.")} Nápad je z knihy <i>Grokking Algorithms</i>.</p>`;
+    };
+    el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.c) { cil = +b.dataset.c; kres = 0; prel = 0; } else if (b.hasAttribute("data-k")) kres = Math.min(cil, kres + 1); else if (b.hasAttribute("data-kk")) kres = cil; else if (b.hasAttribute("data-p")) prel = Math.min(Math.log2(cil), prel + 1); else if (b.hasAttribute("data-r")) { kres = 0; prel = 0; } else return; kresli(); });
+    kresli();
+  };
+  /* ---------- Spis 3 · Bob z NASA: poměr rychlostí není stálý ---------- */
+  W.bob = el => {
+    let ukaz = 1;
+    const R = [[100, "100 záznamů"], [10000, "10 tisíc"], [1e6, "milion"], [1e9, "miliarda"]];
+    const kresli = () => {
+      el.innerHTML = `<div class="wtit">Vyzkoušej · Bobova chyba</div>
+        <p>Programátor Bob vybírá hledání pro přistávací modul. Na 100 záznamech mu hledání po jednom trvalo 100 ms a půlení 7 ms. „Půlení je tedy asi 15× rychlejší,“ usoudil, „takže na miliardě záznamů bude po jednom trvat 15 × 30 ms, tedy půl sekundy.“ ${V("Odkrývejte řádky", "Odkrývej řádky")} (1 záznam = 1 ms).</p>
+        <div class="scroll"><table class="stopa"><thead><tr><th>záznamů</th><th class="c">po jednom</th><th class="c">půlením</th><th class="c">kolikrát rychlejší</th></tr></thead><tbody>
+        ${R.slice(0, ukaz).map(([n, t]) => { const p = Math.ceil(Math.log2(n)); return `<tr><td>${t}</td><td class="c">${cas(n / 1000)}</td><td class="c">${p} ms</td><td class="c"><b>${cele(n / p)}×</b></td></tr>`; }).join("")}</tbody></table></div>
+        <div class="rady">${ukaz < R.length ? `<button type="button" class="hl" data-d>Odkrýt další řádek</button>` : ""}<button type="button" data-r>Znovu</button></div>
+        ${ukaz === R.length ? `<p class="zprava ok">Po jednom by miliarda záznamů trvala přes 11 dní, ne půl sekundy. Poměr rychlostí není stálé číslo: roste s velikostí dat, protože obě metody rostou jinak. Proto se porovnávají druhy růstu, ne jedno měření.</p>` : ""}
+        <p class="lim">Příběh volně podle knihy <i>Grokking Algorithms</i>.</p>`;
+    };
+    el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.hasAttribute("data-d")) ukaz++; else if (b.hasAttribute("data-r")) ukaz = 1; kresli(); });
+    kresli();
+  };
+  /* ---------- Spis 3 · telefonní seznam: kde leží hledané jméno ---------- */
+  W.seznam = el => {
+    const N = 1000; let p = 1, nic = false;
+    const pul = i => { let lo = 0, hi = N - 1, k = 0; while (lo <= hi) { const m = (lo + hi) >> 1; k++; if (m === i) return k; if (m < i) lo = m + 1; else hi = m - 1; } return k; };
+    const pulNic = () => { let lo = 0, hi = N - 1, k = 0; while (lo <= hi) { const m = (lo + hi) >> 1; k++; hi = m - 1; } return k; };
+    el.innerHTML = `<div class="wtit">Vyzkoušej · kde je hledané jméno</div>
+        <p>Seznam má 1 000 jmen seřazených podle abecedy. ${V("Posuňte hledané jméno a sledujte", "Posuň hledané jméno a sleduj")}, kolik řádků přečte vrátný, který čte <b>po jednom od začátku</b>, a kolik otázek položí archivář, který <b>půlí</b>.</p>
+        <label class="pole"><span>pozice hledaného jména</span><input type="range" min="1" max="${N}" value="${p}" data-p aria-label="Pozice hledaného jména"></label><div data-wout></div>`;
+    const kresli = () => {
+      const lin = nic ? N : p, bin = nic ? pulNic() : pul(p - 1), r = q("[data-p]", el); r.value = p; r.disabled = nic;
+      q("[data-wout]", el).innerHTML = `<p>hledané jméno je na řádku <b>${nic ? "žádném" : cele(p)}</b></p>
+        <div class="rady"><button type="button" data-q="1">Je první</button><button type="button" data-q="500">Uprostřed</button><button type="button" data-q="1000">Je poslední</button><button type="button" data-nic aria-pressed="${nic}">V seznamu vůbec není</button></div>
+        <div class="seznampruh" aria-hidden="true"><i style="left:${nic ? 100 : (p - 1) / (N - 1) * 100}%" class="${nic ? "pryc" : ""}"></i></div>
+        <div class="citace"><div><small>po jednom: přečtených řádků</small><b>${cele(lin)}</b></div><div><small>půlením: otázek</small><b>${bin}</b></div></div>
+        <p class="lim">${lin === 1 ? "Nejlepší případ: štěstí, jeden řádek. Slíbit ho ale nikdo nemůže." : lin === N ? "Nejhorší případ: po jednom 1 000 řádků. Tohle číslo je záruka: víc to nebude nikdy." : "Obvyklý případ leží někde mezi. Šéfa ale zajímá záruka."} Půlení se ve všech polohách vejde do 10 otázek.</p>`;
+    };
+    el.addEventListener("input", e => { if (e.target.matches("[data-p]")) { p = +e.target.value; kresli(); } });
+    el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.q) { p = +b.dataset.q; nic = false; } else if (b.hasAttribute("data-nic")) nic = !nic; kresli(); });
+    kresli();
+  };
+  /* ---------- Spis 5 · večírek u komisařky: pět úkolů, pět nálepek ---------- */
+  W.vecirek = el => {
+    let n = 10;
+    el.innerHTML = `<div class="wtit">Vyzkoušej · večírek u komisařky</div>
+        <p>Komisařka Řádová pořádá večírek pro n hostů. Každý úkon trvá 1 sekundu. ${V("Posuňte počet hostů.", "Posuň počet hostů.")}</p>
+        <label class="pole"><span>počet hostů</span><input type="range" min="2" max="40" value="${n}" data-n aria-label="Počet hostů"></label><div data-wout></div>`;
+    const U = [["1", "O(1)", "Uklidit byt před večírkem", () => 1, "stejně pro 2 i pro 200 hostů"],
+      ["logn", "O(log n)", "Najít hosta v seřazeném seznamu půlením", n => Math.max(1, Math.ceil(Math.log2(n))), "jeden host navíc skoro nic nepřidá"],
+      ["n", "O(n)", "Poslat mísu jednou kolem stolu", n => n, "dvakrát víc hostů, dvakrát déle"],
+      ["n2", "O(n²)", "Každý si s každým přiťukne", n => n * (n - 1) / 2, "dvakrát víc hostů, čtyřikrát déle"],
+      ["2n", "O(2ⁿ)", "Vyfotit každou možnou skupinku hostů", n => 2 ** n, "jeden host navíc a práce se zdvojnásobí"]];
+    const kresli = () => {
+      const max = Math.log10(2 ** 40 + 1);
+      q("[data-wout]", el).innerHTML = `<p>hostů n = <b>${n}</b></p>
+        <div class="vec">${U.map(u => { const k = u[3](n), barva = { "1": "t1", logn: "tlog", n: "tn", n2: "tn2", "2n": "t2n" }[u[0]]; return `<div><span class="nal tr-${u[0] === "1" ? "1" : u[0]}">${u[1]}</span><span><b>${u[2]}</b><small>${u[4]}</small></span><span class="pr"><i style="width:${Math.max(1.5, 100 * Math.log10(k + 1) / max)}%;background:var(--${barva})"></i></span><span class="c"><b>${cele(k)}</b> ${k === 1 ? "úkon" : k < 5 ? "úkony" : "úkonů"}<small>${cas(k)}</small></span></div>`; }).join("")}</div>
+        <p class="lim">Pruhy jsou v logaritmickém měřítku, jinak by fotky zaplnily celou obrazovku a ostatní pruhy by zmizely. Nálepka O neříká, jak dlouho úkol trvá, ale jak se doba změní, když přijde víc hostů. Přirovnání k večírku je z knihy <i>Algorithms to Live By</i>.</p>`;
+    };
+    el.addEventListener("input", e => { if (e.target.matches("[data-n]")) { n = +e.target.value; kresli(); } });
+    kresli();
+  };
+  /* ---------- Spis 5 · kuchařka: ze vzorce nálepka ve čtyřech krocích ---------- */
+  W.kucharka = el => {
+    let k = 0;
+    const K = ["Co je n? Tady počet řádků trojúhelníku z hvězdiček, který program tiskne.", "Spočítej nejvýš možný počet kroků. Program jich udělá 2n² + 2n + 5.", "Nech jen nejrychleji rostoucí člen. 2n a 5 jsou pro velké n zanedbatelné.", "Škrtni konstantu, kterou se člen násobí (dvojku před n²). Pozor: dvojka v exponentu konstanta není, ta zůstává."];
+    const kresli = () => {
+      const s = (i, t) => `<span class="${(i === 1 || i === 2) && k >= 3 ? "skrt" : i === 0 && k >= 4 ? "skrt" : ""}">${t}</span>`;
+      el.innerHTML = `<div class="wtit">Vyzkoušej · kuchařka na nálepku</div>
+        <div class="vzorec">${k >= 2 ? `${s(0, "2")}n² ${s(1, "+ 2n")} ${s(2, "+ 5")}` : "?"}</div>
+        <ol class="kuch">${K.map((t, i) => `<li class="${i < k ? "ok" : ""}">${i < k ? t : "…"}</li>`).join("")}</ol>
+        ${k >= 4 ? `<p class="zprava ok">Zbyla nálepka <b>O(n²)</b>. Pro n = 1 000 dělá člen 2n² přes 99,8 % všech kroků. Stejným postupem jde každý vzorec, i ty ze zámku.</p>` : ""}
+        <div class="rady">${k < 4 ? `<button type="button" class="hl" data-k>Další krok</button>` : ""}<button type="button" data-r>Znovu</button></div>
+        <p class="lim">Čtyřkroková kuchařka je podle učebnice <i>Průvodce labyrintem algoritmů</i>.</p>`;
+    };
+    el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.hasAttribute("data-k")) k++; else if (b.hasAttribute("data-r")) k = 0; kresli(); });
+    kresli();
+  };
+  /* ---------- Spis 5 · tabulka času: co nálepka znamená v sekundách ---------- */
+  W.tabulka = el => {
+    let n = 100;
+    const T = [["1", "O(1)"], ["logn", "O(log n)"], ["n", "O(n)"], ["n2", "O(n²)"], ["2n", "O(2ⁿ)"]];
+    const kroky = (i, n) => i === 0 ? 1 : i === 1 ? Math.ceil(Math.log2(n)) : i === 2 ? n : i === 3 ? n * n : null;
+    const kresli = () => {
+      el.innerHTML = `<div class="wtit">Vyzkoušej · kolik to trvá při miliardě kroků za sekundu</div>
+        <div class="rady">n = ${tl([10, 40, 100, 1000, 1000000], n, "data-n")}</div>
+        <div class="scroll"><table class="stopa"><thead><tr><th>nálepka</th><th class="c">kroků</th><th class="c">čas</th></tr></thead><tbody>
+        ${T.map((t, i) => { const k = kroky(i, n); return `<tr><td><span class="nal tr-${t[0] === "1" ? "1" : t[0]}">${t[1]}</span></td><td class="c">${k == null ? (n <= 60 ? cele(2 ** n) : "2" + sup(n)) : cele(k)}</td><td class="c">${k == null ? cas2(n, 1e9) : cas(k / 1e9)}</td></tr>`; }).join("")}</tbody></table></div>
+        <p class="lim">Stejná myšlenka jako tabulka v učebnici <i>Průvodce labyrintem algoritmů</i>: logaritmický algoritmus doběhne skoro hned pro jakkoli velký vstup, exponenciální se pro n = 100 nedočká nikdo.</p>`;
+    };
+    el.addEventListener("click", e => { const b = e.target.closest("[data-n]"); if (b) { n = +b.dataset.n; kresli(); } });
+    kresli();
+  };
+  /* ---------- Finále · ověřit, nebo najít ---------- */
+  W.overit = el => {
+    const C = [[8633n, 89n, 97n], [988027n, 991n, 997n], [99400891n, 9967n, 9973n]];
+    let i = 0, ov = false, hl = 0, bezi = null;
+    const kresli = () => {
+      const [N, p, r] = C[i], hot = hl >= Number(p) - 1;
+      el.innerHTML = `<div class="wtit">Vyzkoušej · ověřit, nebo najít</div>
+        <p>Někdo tvrdí: <b>${cele(Number(N))} = ${cele(Number(p))} · ${cele(Number(r))}</b>. Ověřit to je jedna operace. Najít ta dvě čísla, když je nikdo neprozradí, je jiná práce.</p>
+        <div class="rady">číslo ${C.map((c, k) => `<button type="button" data-i="${k}" aria-pressed="${k === i}">${cele(Number(c[0]))}</button>`).join("")}</div>
+        <div class="dva"><div class="pap"><b>Ověřit</b><div class="rady"><button type="button" class="hl" data-o>Vynásobit ${cele(Number(p))} · ${cele(Number(r))}</button></div><p>${ov ? `= ${cele(Number(p * r))} ✓ · <b class="cer">1</b> operace` : "&nbsp;"}</p></div>
+          <div class="pap"><b>Najít</b><div class="rady"><button type="button" data-h ${hot || bezi ? "disabled" : ""}>Zkoušet dělitele 2, 3, 4, …</button></div><p>${hl ? `zkoušeno: <b class="cer">${cele(hl)}</b> čísel${hot ? ` · nalezeno ${cele(Number(p))}` : ""}` : "&nbsp;"}</p></div></div>
+        <p class="lim">Úlohy, kde se řešení snadno ověří, ale těžko hledá, jsou hlavním tématem knihy <i>The Golden Ticket</i> (Lance Fortnow). Číslo z obálky má 129 číslic; ověřit jeho rozklad trvá zlomek milisekundy.</p>`;
+    };
+    el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.i) { i = +b.dataset.i; ov = false; hl = 0; clearInterval(bezi); bezi = null; }
+      else if (b.hasAttribute("data-o")) ov = true;
+      else if (b.hasAttribute("data-h")) { const cil = Number(C[i][1]) - 1, krok = Math.max(1, Math.ceil(cil / 40)); bezi = setInterval(() => { hl = Math.min(cil, hl + krok); if (hl >= cil) { clearInterval(bezi); bezi = null; } kresli(); }, 40); }
+      else return; kresli(); });
+    kresli();
+  };
+
+  /* =================== Spis 63 000 (hra 2): ukázky v řešených příkladech =================== */
+  /* mřížka čtverečků: r řádků, c sloupců; fn(i, j) vrací "on" (hotovo), "ted" (právě teď), "nic" (nepočítá se), nebo "" (čeká) */
+  const mriz = (r, c, fn, popis, max = 300, pevne = false) => { const a = Math.max(8, Math.min(26, Math.floor(max / Math.max(c, 1)))); let s = "";
+    for (let i = 0; i < r; i++) for (let j = 0; j < c; j++) { const st = fn(i, j); s += `<rect x="${6 + j * a}" y="${6 + i * a}" width="${a - 3}" height="${a - 3}" rx="2" fill="${st === "ted" ? "var(--red)" : st === "on" ? "var(--tn2)" : "var(--card)"}" stroke="currentColor" stroke-width="1.1" ${st === "nic" ? 'stroke-dasharray="3 3" opacity=".45"' : ""}/>`; }
+    return `<svg class="ilu ruka" viewBox="0 0 ${c * a + 9} ${r * a + 9}" role="img" aria-label="${popis}" style="${pevne ? `width:${c * a + 9}px;max-width:100%` : `max-width:${Math.min(440, (c * a + 9) * 2)}px`}">${s}</svg>`; };
+
+  /* A1 · dva cykly v sobě: mřížka se plní průchod po průchodu */
+  W.mriz2 = el => {
+    let n = 4, tr = false, k = 0;
+    const bunky = () => { const b = []; for (let i = 0; i < n; i++) for (let j = tr ? i + 1 : 0; j < n; j++) b.push([i, j]); return b; };
+    const kresli = () => {
+      const B = bunky(), hot = k >= B.length, akt = k > 0 ? B[k - 1] : null;
+      const idx = {}; B.forEach((b, x) => { idx[b[0] + "," + b[1]] = x; });
+      const svg = mriz(n, n, (i, j) => { const x = idx[i + "," + j]; return x == null ? "nic" : x === k - 1 ? "ted" : x < k ? "on" : ""; }, `Mřížka ${n} krát ${n}, hotovo ${k} průchodů z ${B.length}`);
+      const radky = []; for (let i = 0; i < n; i++) radky.push(tr ? n - 1 - i : n);
+      el.innerHTML = `<div class="wtit">Vyzkoušej · mřížka průchodů</div>
+        <pre class="py"><span class="rad"><span class="n">1</span>for i in range(n):</span>\n<span class="rad"><span class="n">2</span>    for j in range(${tr ? "i + 1, n" : "n"}):</span>\n<span class="rad"><span class="n">3</span>        <mark>pocet = pocet + 1</mark></span></pre>
+        <div class="rady">n = ${tl([3, 4, 5, 6, 8], n, "data-n")}</div>
+        <div class="rady"><button type="button" data-t aria-pressed="${!tr}">j od 0</button><button type="button" data-t2 aria-pressed="${tr}">j od i + 1</button></div>
+        ${svg}
+        <div class="rady"><button type="button" class="hl" data-k ${hot ? "disabled" : ""}>Další průchod řádkem 3</button><button type="button" data-rad ${hot ? "disabled" : ""}>Dokončit celé i</button><button type="button" data-v ${hot ? "disabled" : ""}>Všechno</button><button type="button" data-r>Znovu</button></div>
+        <div class="citace"><div><small>i</small><b>${akt ? akt[0] : "–"}</b></div><div><small>j</small><b>${akt ? akt[1] : "–"}</b></div><div><small>průchodů řádkem 3</small><b>${k}</b></div></div>
+        <p class="lim">${hot ? `Hotovo: ${radky.join(" + ")} = <b>${B.length}</b>. ${tr ? `Zbyla jen část nad úhlopříčkou, tedy ${n} · ${n - 1} / 2. Pořád je to „něco krát n²“.` : `Každý řádek mřížky je jeden průchod vnějšího cyklu a v každém proběhne vnitřní cyklus celý: ${n} · ${n}.`}` : "Řádek mřížky = jedno i (průchod vnějšího cyklu), sloupec = jedno j. Červené políčko právě proběhlo."}</p>`;
+    };
+    el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const B = bunky();
+      if (b.dataset.n) { n = +b.dataset.n; k = 0; } else if (b.hasAttribute("data-t")) { tr = false; k = 0; } else if (b.hasAttribute("data-t2")) { tr = true; k = 0; }
+      else if (b.hasAttribute("data-k")) k = Math.min(B.length, k + 1);
+      else if (b.hasAttribute("data-rad")) { const i = k < B.length ? B[k][0] : n; while (k < B.length && B[k][0] === i) k++; }
+      else if (b.hasAttribute("data-v")) k = B.length; else if (b.hasAttribute("data-r")) k = 0; else return; kresli(); });
+    kresli();
+  };
+
+  /* A2 · úseky za sebou: jaký podíl práce dělá který úsek (lineární měřítko) */
+  W.useky2 = el => {
+    let n = 5;
+    const kresli = () => {
+      const a = n, b = n * n, s = a + b, pa = a / s * 100, pr = x => x >= 1 ? des(x, 1).replace(",0", "") : x >= 0.001 ? des(x, 3).replace(/0+$/, "") : "méně než 0,001";
+      el.innerHTML = `<div class="wtit">Vyzkoušej · kdo dělá práci</div>
+        <pre class="py"><span class="rad"><span class="n">1</span>for i in range(n):          <span class="m"># úsek A</span></span>\n<span class="rad"><span class="n">2</span>    <mark>kroky = kroky + 1</mark></span>\n<span class="rad"><span class="n">3</span>for i in range(n):          <span class="m"># úsek B</span></span>\n<span class="rad"><span class="n">4</span>    for j in range(n):</span>\n<span class="rad"><span class="n">5</span>        <mark>kroky = kroky + 1</mark></span></pre>
+        <div class="rady">n = ${tl([5, 50, 1000, 1000000], n, "data-n")}</div>
+        <div class="podil" role="img" aria-label="Úsek A ${pr(pa)} procent, úsek B ${pr(100 - pa)} procent"><i class="pa" style="width:${Math.max(pa, 0.4)}%"></i><i class="pb" style="width:${100 - pa}%"></i></div>
+        <div class="citace"><div><small>úsek A (n)</small><b>${cele(a)}</b><small>${pr(pa)} % práce</small></div><div><small>úsek B (n · n)</small><b>${cele(b)}</b><small>${pr(100 - pa)} % práce</small></div><div><small>celkem</small><b>${cele(s)}</b></div></div>
+        <p class="lim">${n <= 5 ? V("Úsek A je pořád vidět. Zvětšete n.", "Úsek A je pořád vidět. Zvětši n.") : n >= 1000000 ? "Úsek A v pruhu nenajdete ani lupou. Proto nálepku celku určuje největší úsek: O(n) + O(n²) je O(n²)." : "Čím větší n, tím menší kousek práce na úsek A připadá."} Pruh je v obyčejném (lineárním) měřítku.</p>`;
+    };
+    el.addEventListener("click", e => { const b = e.target.closest("[data-n]"); if (b) { n = +b.dataset.n; kresli(); } });
+    kresli();
+  };
+
+  /* A3 · pevný vnitřní cyklus: n týdnů po 7 dnech proti čtverci n × n */
+  W.tyden = el => {
+    let n = 3;
+    el.innerHTML = `<div class="wtit">Vyzkoušej · pevný vnitřní cyklus</div><label class="pole"><span>počet týdnů n</span><input type="range" min="1" max="14" value="${n}" data-n aria-label="Počet týdnů"></label><div data-wout></div>`;
+    const kresli = () => {
+      const a = n * 7, b = n * n, A = Math.min(26, Math.floor(250 / Math.max(7, n)));
+      q("[data-wout]", el).innerHTML = `<p>n = <b>${n}</b></p><div class="dva">
+        <div class="pap"><b><code>for den in range(7)</code></b>${mriz(n, 7, () => "on", `Mřížka ${n} krát 7`, 7 * A, true)}<p>${n} · 7 = <b class="cer">${a}</b></p></div>
+        <div class="pap"><b><code>for j in range(n)</code></b>${mriz(n, n, () => "on", `Mřížka ${n} krát ${n}`, n * A, true)}<p>${n} · ${n} = <b class="cer">${b}</b></p></div></div>
+        <p class="lim">${n < 7 ? "Pro malé n je dokonce čtverec menší! Nálepka ale nemluví o malých n." : n === 7 ? "Pro n = 7 jsou stejné." : "Vlevo přibývají jen řádky, šířka zůstává 7. Vpravo roste řádků i sloupců zároveň."} Levý kód je O(n), pravý O(n²).</p>`;
+    };
+    el.addEventListener("input", e => { if (e.target.matches("[data-n]")) { n = +e.target.value; kresli(); } });
+    kresli();
+  };
+
+  /* A4 · rentgen slova in a fronta s pop(0) */
+  W.rentgen2 = el => {
+    const S = ["Ema", "Jan", "Lea", "Ota", "Petr", "Rut", "Sára", "Vít"];
+    let x = "Ota", k = 0, fr = ["A", "B", "C", "D", "E", "F"], pos = 0, posun = null;
+    const cil = () => { const i = S.indexOf(x); return i < 0 ? S.length : i + 1; };
+    const kresli = () => {
+      const c = cil(), hot = k >= c, nasel = S.indexOf(x) >= 0;
+      const box = S.map((s, i) => `<span class="rtg ${i < k ? (i === S.indexOf(x) ? "ano" : "ne") : ""} ${i === k - 1 ? "ted" : ""}">${s}<small>${i < k ? (i === S.indexOf(x) ? "== ✓" : "≠") : "s[" + i + "]"}</small></span>`).join("");
+      el.innerHTML = `<div class="wtit">Vyzkoušej · rentgen slova in</div>
+        <pre class="py"><span class="rad"><span class="n">1</span><mark>if x in s:</mark></span></pre>
+        <div class="rady">hledám x = ${["Ema", "Ota", "Vít", "Xaver"].map(t => `<button type="button" data-x="${t}" aria-pressed="${t === x}">${t}</button>`).join("")}</div>
+        <div class="rtgrada">${box}</div>
+        <div class="rady"><button type="button" class="hl" data-k ${hot ? "disabled" : ""}>Další porovnání</button><button type="button" data-v ${hot ? "disabled" : ""}>Celé in</button><button type="button" data-r>Znovu</button></div>
+        <div class="citace"><div><small>délka seznamu s</small><b>${S.length}</b></div><div><small>skrytých porovnání</small><b>${k}</b></div></div>
+        <p class="lim">${hot ? (nasel ? `Hotovo: ${x} je v seznamu na místě s[${c - 1}], porovnání bylo ${c}.` : `${x} v seznamu není, a to Python zjistí až po kontrole <b>všech ${S.length}</b> jmen.`) + " Na řádku kódu přitom stojí jen jedno slovo." : "Python porovnává x se jmény jedno po druhém zleva."}</p>
+        <h5>Fronta: <code>s.pop(0)</code> proti <code>s.pop()</code></h5>
+        <div class="rtgrada">${fr.map((t, i) => `<span class="rtg ${posun === "0" ? "ne" : ""}">${t}<small>${posun === "0" ? "← o místo" : "[" + i + "]"}</small></span>`).join("") || "<span class=\"lim\">fronta je prázdná</span>"}</div>
+        <div class="rady"><button type="button" data-p0 ${fr.length ? "" : "disabled"}>s.pop(0)</button><button type="button" data-p1 ${fr.length ? "" : "disabled"}>s.pop()</button><button type="button" data-pr>Nová fronta</button></div>
+        <div class="citace"><div><small>posunů prvků celkem</small><b>${pos}</b></div></div>
+        <p class="lim">${posun === "0" ? "Po vyndání prvního se každý zbylý prvek posunul o místo dopředu: tolik kroků, kolik prvků zbylo." : posun === "1" ? "Poslední prvek se vyndá a nikdo se nehne: jeden krok." : V("Zkuste obě tlačítka a sledujte počítadlo posunů.", "Zkus obě tlačítka a sleduj počítadlo posunů.")}</p>`;
+    };
+    el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.x) { x = b.dataset.x; k = 0; } else if (b.hasAttribute("data-k")) k = Math.min(cil(), k + 1); else if (b.hasAttribute("data-v")) k = cil(); else if (b.hasAttribute("data-r")) k = 0;
+      else if (b.hasAttribute("data-p0")) { fr = fr.slice(1); pos += fr.length; posun = "0"; } else if (b.hasAttribute("data-p1")) { fr = fr.slice(0, -1); posun = "1"; } else if (b.hasAttribute("data-pr")) { fr = ["A", "B", "C", "D", "E", "F"]; pos = 0; posun = null; } else return; kresli(); });
+    kresli();
+  };
+
+  /* A5 · po jedné, nebo zdvojováním: kolik průchodů do cíle */
+  W.skoky = el => {
+    let N = 100, s = 0;
+    const kroky = N => { let i = 1, c = 0; while (i < N) { i *= 2; c++; } return c; };
+    const kresli = () => {
+      const K = kroky(N), hot = s >= K, X = v => 20 + 400 * Math.log2(Math.max(1, v)) / Math.log2(2 ** K);
+      const sk = Array.from({ length: s }, (_, t) => { const a = X(2 ** t), b = X(2 ** (t + 1)); return `<path d="M${a} 60 Q${(a + b) / 2} ${60 - Math.min(40, 10 + (b - a) * .8)} ${b} 60" stroke="var(--tlog)" stroke-width="2.4" fill="none"/>`; }).join("");
+      const i = 2 ** s;
+      el.innerHTML = `<div class="wtit">Vyzkoušej · po jedné, nebo skokem</div>
+        <div class="rady">hranice n = ${tl([100, 1000, 1000000, 1000000000], N, "data-n")}</div>
+        <svg class="ilu ruka" viewBox="0 0 440 96" role="img" aria-label="Skoky proměnné i: ${s} zdvojení, i = ${cele(i)}">${sk}<line x1="20" y1="60" x2="420" y2="60" stroke="currentColor" stroke-width="2"/><line x1="${X(N)}" y1="40" x2="${X(N)}" y2="76" stroke="var(--red)" stroke-width="3"/><text x="${X(N)}" y="94" text-anchor="end" style="fill:var(--red);font-size:18px">n = ${cele(N)}</text><text x="14" y="88" style="font-size:18px">1</text><circle cx="${X(i)}" cy="60" r="6" fill="var(--tlog)" stroke="currentColor"/></svg>
+        <div class="rady"><button type="button" class="hl" data-s ${hot ? "disabled" : ""}>i = i * 2</button><button type="button" data-v ${hot ? "disabled" : ""}>Až do konce</button><button type="button" data-r>Znovu</button></div>
+        <div class="citace"><div><small>i</small><b>${cele(i)}</b></div><div><small>průchodů se zdvojováním</small><b>${s}</b></div><div><small>průchodů s i = i + 1</small><b>${hot ? cele(N - 1) : "?"}</b></div></div>
+        <p class="lim">${hot ? `Zdvojování dojde za ${K} průchodů, po jedné by to bylo ${cele(N - 1)}. Osa je v logaritmickém měřítku: každý skok je stejně dlouhý, protože každý zdvojnásobí.` : "Osa je v logaritmickém měřítku: od 1 do 2 je stejně daleko jako od 512 do 1 024."}</p>`;
+    };
+    el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.n) { N = +b.dataset.n; s = 0; } else if (b.hasAttribute("data-s")) s = Math.min(kroky(N), s + 1); else if (b.hasAttribute("data-v")) s = kroky(N); else if (b.hasAttribute("data-r")) s = 0; else return; kresli(); });
+    kresli();
+  };
+
+  /* =================== Rekurze, řazení a paměť (příprava doma, Spis 2002 a domácí hra 3) =================== */
+  /* volby ukázky z atributu data-o (JSON), např. W2.w("strom", { fn: "fib", ns: [3, 4, 5] }) */
+  const volby = el => { try { return JSON.parse(el.dataset.o || "{}"); } catch (e) { return {}; } };
+
+  /* Strom volání krok za krokem. fn: "fib" | "soucet" | "cesty"; ns: nabízené vstupy; memo: false | true | "volba"; pocitadlo: ukázat místa A a B.
+     Strom se staví v JavaScriptu (tady rekurze nevadí: studenti ji nevidí). Volání jdou v pořadí, v jakém je provede Python. */
+  W.strom = el => {
+    const o = volby(el), fn = o.fn || "fib", ns = o.ns || [3, 4, 5];
+    let arg = o.start != null ? o.start : ns[Math.min(1, ns.length - 1)], memo = o.memo === true, k = 0;
+    const jm = a => fn === "fib" ? "f(" + a + ")" : fn === "soucet" ? "s(" + a + ")" : "c(" + a + ")";
+    const zakl = a => fn === "fib" ? a < 2 : fn === "soucet" ? a === 0 : a[0] === 0 || a[1] === 0;
+    const zv = a => fn === "fib" ? a : fn === "soucet" ? 0 : 1;
+    const deti = a => fn === "fib" ? [a - 1, a - 2] : fn === "soucet" ? [a - 1] : [[a[0] - 1, a[1]], [a[0], a[1] - 1]];
+    const postav = () => {
+      const U = [], pamet = {};
+      const vol = (a, h, rod) => { const i = U.length, u = { a, h, rod, d: [], i }; U.push(u); if (rod >= 0) U[rod].d.push(i);
+        const kl = String(a);
+        if (zakl(a)) u.val = zv(a), u.zakl = true;
+        else if (memo && kl in pamet) u.val = pamet[kl], u.zp = true;
+        else { let s = fn === "soucet" ? a : 0; for (const d of deti(a)) s += vol(d, h + 1, i); u.val = s; if (memo) pamet[kl] = s; u.ulozeno = true; }
+        u.konec = U.length - 1; return u.val; };
+      vol(fn === "cesty" ? String(arg).split(",").map(Number) : +arg, 0, -1);
+      /* rozmístění: listy zleva doprava, rodič nad svými dětmi */
+      let x = 0; const sx = fn === "cesty" ? 84 : 62; U.forEach(u => { if (!u.d.length) u.x = sx / 2 + 4 + x++ * sx; }); for (let i = U.length - 1; i >= 0; i--) if (U[i].d.length) U[i].x = (U[U[i].d[0]].x + U[U[i].d[U[i].d.length - 1]].x) / 2;
+      return { U, W: x * sx + 8, H: Math.max(...U.map(u => u.h)) };
+    };
+    const kresli = () => {
+      const { U, W: Wd, H } = postav(), N = U.length; if (k > N + 1) k = N + 1;
+      const hot = u => u.i < k && u.konec < k - 1, nazas = u => u.i <= k - 1 && u.konec >= k - 1, bw = fn === "cesty" ? 76 : 56, vy = 50;
+      const cary = U.filter(u => u.rod >= 0 && u.i < k).map(u => `<line x1="${U[u.rod].x}" y1="${U[u.rod].h * vy + 32}" x2="${u.x}" y2="${u.h * vy + 10}" stroke="currentColor" stroke-width="1.4"/>`).join("");
+      const uzly = U.map(u => { if (u.i >= k) return `<rect x="${u.x - bw / 2}" y="${u.h * vy + 10}" width="${bw}" height="22" rx="5" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 4" opacity=".35"/>`;
+        const ted = u.i === k - 1 && k <= N, f = ted ? "var(--red)" : hot(u) ? (u.zp ? "var(--tn)" : "var(--tn2)") : "var(--card)";
+        return `<rect x="${u.x - bw / 2}" y="${u.h * vy + 10}" width="${bw}" height="22" rx="5" fill="${f}" fill-opacity="${ted ? 1 : hot(u) ? .45 : 1}" stroke="currentColor" stroke-width="${nazas(u) ? 2.6 : 1.4}" ${u.zakl ? 'stroke-dasharray="4 3"' : ""}/><text x="${u.x}" y="${u.h * vy + 26}" text-anchor="middle" style="font-size:12px${ted ? ";fill:#fff" : ""}">${jm(u.a)}${hot(u) ? " = " + u.val : ""}</text>`; }).join("");
+      const zas = U.filter(u => k <= N && nazas(u)).map(u => jm(u.a)), vid = U.filter(u => u.i < k);
+      const A = Math.min(k, N), B = vid.filter(u => u.zakl).length, kr = U.filter(u => u.ulozeno && hot(u)).length;
+      el.innerHTML = `<div class="wtit">Vyzkoušej · strom volání krok za krokem</div>
+        <div class="rady">${fn === "cesty" ? "cesty" : fn === "fib" ? "fib" : "soucet"}( ${tl(ns, arg, "data-a")} )</div>
+        ${o.memo === "volba" ? `<div class="rady"><button type="button" data-m="0" aria-pressed="${!memo}">bez paměti</button><button type="button" data-m="1" aria-pressed="${memo}">s pamětí (slovník)</button></div>` : ""}
+        <div class="scroll"><svg class="ilu ruka" viewBox="0 0 ${Wd + 10} ${H * vy + 40}" role="img" aria-label="Strom volání, proběhlo ${A} volání z ${N}" style="min-width:${Math.min(560, (Wd + 10) * .8)}px;max-width:${Math.min(900, (Wd + 10) * 1.4)}px">${cary}${uzly}</svg></div>
+        <div class="rady"><button type="button" class="hl" data-k ${k > N ? "disabled" : ""}>Další krok</button><button type="button" data-v ${k > N ? "disabled" : ""}>Až do konce</button><button type="button" data-r>Znovu</button></div>
+        <div class="citace"><div><small>volání</small><b>${A}</b></div><div><small>zásobník teď</small><b>${zas.length}</b></div>${o.pocitadlo ? `<div><small>počítadlo na místě A</small><b>${A}</b></div><div><small>počítadlo na místě B</small><b>${B}</b></div>` : ""}${memo ? `<div><small>krabiček ve slovníku</small><b>${kr}</b></div>` : ""}</div>
+        <p class="lim">${k === 0 ? V("Klikněte na Další krok: rámečky se objevují v tom pořadí, v jakém je Python volá.", "Klikni na Další krok: rámečky se objevují v tom pořadí, v jakém je Python volá.") : k > N ? `Hotovo: ${N} volání, výsledek ${U[0].val}.${o.pocitadlo ? " Porovnej obě počítadla s počtem rámečků a s počtem čárkovaných rámečků ve stromu." : ""}${memo ? " Modré rámečky vrátily výsledek rovnou z paměti a dál nevolaly." : ""}` : `Zásobník (zdola): ${zas.join(" › ")}. Červené volání právě běží, tučně orámovaná čekají. U hotových je za rovnítkem, co vrátila.`}</p>`;
+    };
+    el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.a != null) { arg = fn === "cesty" ? b.dataset.a : +b.dataset.a; k = 0; } else if (b.dataset.m != null) { memo = b.dataset.m === "1"; k = 0; }
+      else if (b.hasAttribute("data-k")) k++; else if (b.hasAttribute("data-v")) k = 1e9; else if (b.hasAttribute("data-r")) k = 0; else return; kresli(); });
+    kresli();
+  };
+
+  /* Zasouvání (insertion sort) karta po kartě: počítá porovnání karty[j] > x stejně jako kód ve Spisu 2002 */
+  W.zasun = el => {
+    const o = volby(el), SADY = o.sady || { "seřazené": [1, 2, 3, 4, 5, 6], "zamíchané": [4, 1, 5, 2, 6, 3], "pozpátku": [6, 5, 4, 3, 2, 1] };
+    let sada = Object.keys(SADY)[1], k = 0;
+    const stopa = a0 => { const a = a0.slice(), S = [{ a: a.slice(), t: "Začátek: první karta je sama o sobě seřazená.", c: 0 }]; let c = 0;
+      for (let i = 1; i < a.length; i++) { const x = a[i]; let j = i - 1;
+        while (j >= 0) { c++; const vetsi = a[j] > x; S.push({ a: a.slice(), x, i, j, c, t: `Beru ${x}. Porovnám: ${a[j]} > ${x}? ${vetsi ? "ano, " + a[j] + " posunu doprava" : "ne, " + x + " zůstane za ní"}.` }); if (!vetsi) break; a[j + 1] = a[j]; j--; }
+        a[j + 1] = x; S.push({ a: a.slice(), i, put: j + 1, c, t: `${x} je na místě.${j < 0 ? " Došla až na začátek: smyčka skončila bez dalšího porovnání." : ""}` }); }
+      S.push({ a: a.slice(), c, t: `Seřazeno. Porovnání celkem: ${c}.`, konec: true }); return S; };
+    const kresli = () => {
+      const S = stopa(SADY[sada]); if (k >= S.length) k = S.length - 1; const s = S[k];
+      const karty = s.a.map((v, i) => `<span class="karta3 ${s.i != null && i <= s.i ? "hot" : ""} ${s.j === i ? "cmp" : ""} ${s.put === i ? "put" : ""}" style="--h:${20 + v * 9}px"><i></i>${v}</span>`).join("");
+      el.innerHTML = `<div class="wtit">Vyzkoušej · řazení zasouváním</div>
+        <div class="rady">${Object.keys(SADY).map(t => `<button type="button" data-s="${t}" aria-pressed="${t === sada}">${t}</button>`).join("")}</div>
+        <div class="karty3">${karty}</div>${s.x != null ? `<p>V ruce: <b class="cer">${s.x}</b></p>` : ""}
+        <div class="rady"><button type="button" class="hl" data-k ${s.konec ? "disabled" : ""}>Další krok</button><button type="button" data-v ${s.konec ? "disabled" : ""}>Až do konce</button><button type="button" data-r>Znovu</button></div>
+        <div class="citace"><div><small>porovnání karty[j] &gt; x</small><b>${s.c}</b></div><div><small>karet</small><b>${s.a.length}</b></div></div>
+        <p class="lim">${s.t} Zvýrazněné karty vlevo už jsou mezi sebou seřazené, červeně orámovaná se právě porovnává.</p>`;
+    };
+    el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.s) { sada = b.dataset.s; k = 0; } else if (b.hasAttribute("data-k")) k++; else if (b.hasAttribute("data-v")) k = 1e9; else if (b.hasAttribute("data-r")) k = 0; else return; kresli(); });
+    kresli();
+  };
+
+  /* Slévání dvou seřazených hromádek: porovnávají se jen vrchní karty */
+  W.slij = el => {
+    const o = volby(el), SADY = o.sady || { "promíchané": [[2, 5, 8, 9], [1, 3, 4, 7]], "levá celá menší": [[1, 2, 3, 4], [5, 6, 7, 8]], "různě velké": [[3, 6], [1, 2, 4, 5, 7]] };
+    let sada = Object.keys(SADY)[0], k = 0;
+    const stopa = ([L, P]) => { const S = [{ i: 0, j: 0, v: [], c: 0, t: "Dvě seřazené hromádky. Vrchní karta je vždy ta nejmenší v hromádce." }]; let i = 0, j = 0, c = 0; const v = [];
+      while (i < L.length && j < P.length) { c++; const l = L[i] <= P[j]; v.push(l ? L[i] : P[j]); S.push({ i: l ? i + 1 : i, j: l ? j : j + 1, v: v.slice(), c, t: `Porovnám ${L[i]} a ${P[j]}: menší je ${l ? L[i] : P[j]}, odložím ji.` }); l ? i++ : j++; }
+      const zb = L.length - i + P.length - j; while (i < L.length) v.push(L[i++]); while (j < P.length) v.push(P[j++]);
+      S.push({ i, j, v: v.slice(), c, konec: true, t: `Jedna hromádka došla, zbylé ${zb === 1 ? "1 karta se přiloží" : zb + " karty se přiloží"} bez porovnávání. Porovnání: ${c}, karet ${L.length + P.length}.` }); return S; };
+    const kresli = () => {
+      const [L, P] = SADY[sada], S = stopa([L, P]); if (k >= S.length) k = S.length - 1; const s = S[k];
+      const hrom = (pole, od, jm) => `<div class="hrom"><small>${jm}</small><div>${pole.slice(od).map((v, x) => `<span class="karta3 ${x === 0 ? "cmp" : ""}" style="--h:22px">${v}</span>`).join("") || "<span class=\"lim\">prázdná</span>"}</div></div>`;
+      el.innerHTML = `<div class="wtit">Vyzkoušej · slévání dvou hromádek</div>
+        <div class="rady">${Object.keys(SADY).map(t => `<button type="button" data-s="${t}" aria-pressed="${t === sada}">${t}</button>`).join("")}</div>
+        <div class="dva">${hrom(L, s.i, "levá")}${hrom(P, s.j, "pravá")}</div>
+        <div class="hrom"><small>výsledek</small><div>${s.v.map(v => `<span class="karta3 hot" style="--h:22px">${v}</span>`).join("") || "<span class=\"lim\">zatím nic</span>"}</div></div>
+        <div class="rady"><button type="button" class="hl" data-k ${s.konec ? "disabled" : ""}>Další porovnání</button><button type="button" data-v ${s.konec ? "disabled" : ""}>Až do konce</button><button type="button" data-r>Znovu</button></div>
+        <div class="citace"><div><small>porovnání</small><b>${s.c}</b></div><div><small>karet celkem</small><b>${L.length + P.length}</b></div></div>
+        <p class="lim">${s.t}</p>`;
+    };
+    el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.s) { sada = b.dataset.s; k = 0; } else if (b.hasAttribute("data-k")) k++; else if (b.hasAttribute("data-v")) k = 1e9; else if (b.hasAttribute("data-r")) k = 0; else return; kresli(); });
+    kresli();
+  };
+
+  /* Patra slévání: úseky se zdvojují, na každém patře se přesunou všechny karty */
+  W.patra3 = el => {
+    let n = 8, p = 0;
+    const kresli = () => {
+      const P = Math.log2(n), sx = 340 / n; let r = "";
+      for (let q = 0; q <= p; q++) { const v = 2 ** q; for (let i = 0; i < n / v; i++) r += `<rect x="${44 + i * v * sx + 1.5}" y="${q * 30 + 4}" width="${v * sx - 3}" height="20" rx="3" fill="${q === 0 ? "var(--card)" : "var(--tn)"}" fill-opacity="${q === 0 ? 1 : .3 + .7 * q / P}" stroke="currentColor" stroke-width="1.3"/>`; r += `<text x="38" y="${q * 30 + 19}" text-anchor="end" class="m">${q ? q + "." : "start"}</text>${q ? `<text x="392" y="${q * 30 + 19}" class="m" style="font-size:12px">+${n}</text>` : ""}`; }
+      el.innerHTML = `<div class="wtit">Vyzkoušej · patra slévání</div>
+        <div class="rady">karet n = ${tl([8, 16, 32], n, "data-n")}</div>
+        <svg class="ilu ruka" viewBox="0 0 440 ${(p + 1) * 30 + 6}" role="img" aria-label="Patra slévání pro ${n} karet, hotovo ${p} pater">${r}</svg>
+        <div class="rady"><button type="button" class="hl" data-k ${p >= P ? "disabled" : ""}>Slít další patro</button><button type="button" data-r>Znovu</button></div>
+        <div class="citace"><div><small>délka úseku</small><b>${2 ** p}</b></div><div><small>pater</small><b>${p}</b></div><div><small>přesunů karet</small><b>${p} · ${n} = ${p * n}</b></div></div>
+        <p class="lim">${p >= P ? `Všech ${n} karet je v jednom úseku. Pater bylo tolik, kolikrát jde z 1 zdvojnásobit na ${n}.` : "Každé patro slije sousední úseky do dvakrát delších a přesune při tom všechny karty."}</p>`;
+    };
+    el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.n) { n = +b.dataset.n; p = 0; } else if (b.hasAttribute("data-k")) p = Math.min(Math.log2(n), p + 1); else if (b.hasAttribute("data-r")) p = 0; else return; kresli(); });
+    kresli();
+  };
+
+  /* Seznam proti slovníku při hledání duplicit: porovnání se všemi viděnými proti jedné přihrádce */
+  W.slovnik = el => {
+    const J = ["Ema", "Jan", "Lea", "Ota", "Petr", "Rut", "Sára", "Vít"], P = ["E", "J", "L", "O", "P", "R", "S", "V"];
+    let k = 0;
+    const kresli = () => {
+      const vid = J.slice(0, k), x = k > 0 ? J[k - 1] : null, sez = k * (k - 1) / 2, sl = k;
+      el.innerHTML = `<div class="wtit">Vyzkoušej · seznam, nebo slovník</div>
+        <p>Čtenáři přicházejí jeden po druhém. U každého zjistíme, jestli už byl: <code>if x not in videno</code>.</p>
+        <div class="dva"><div class="pap"><b>videno je seznam</b><div class="rtgrada">${vid.map((t, i) => `<span class="rtg ${x && i < k - 1 ? "ne" : ""}">${t}<small>${x && i < k - 1 ? "≠ " + x : i === k - 1 ? "nový" : ""}</small></span>`).join("") || "<span class=\"lim\">prázdný</span>"}</div><p>Teď: <b>${x ? k - 1 : 0}</b> porovnání · celkem <b class="cer">${sez}</b></p></div>
+        <div class="pap"><b>videno je slovník</b><div class="supl">${P.map((p, i) => `<span class="${x && J.indexOf(x) === i ? "ted" : ""}"><small>${p}</small>${i < k ? J[i] : ""}</span>`).join("")}</div><p>Teď: <b>${x ? 1 : 0}</b> nahlédnutí · celkem <b class="cer">${sl}</b></p></div></div>
+        <div class="rady"><button type="button" class="hl" data-k ${k >= J.length ? "disabled" : ""}>Další čtenář</button><button type="button" data-v ${k >= J.length ? "disabled" : ""}>Všichni</button><button type="button" data-r>Znovu</button></div>
+        <p class="lim">${k >= J.length ? `Pro ${J.length} jmen: seznam 0 + 1 + … + ${J.length - 1} = ${sez} porovnání, slovník ${sl} nahlédnutí. Oba si přitom pamatují všech ${J.length} jmen: paměť navíc je u obou stejná.` : "Slovník z jména spočítá, do které přihrádky se podívat (tady zjednodušeně podle prvního písmene), a nahlédne jen do ní."}</p>`;
+    };
+    el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+      if (b.hasAttribute("data-k")) k = Math.min(J.length, k + 1); else if (b.hasAttribute("data-v")) k = J.length; else if (b.hasAttribute("data-r")) k = 0; else return; kresli(); });
+    kresli();
+  };
+
+  /* ---------- obrázky k tipům (statické, ručně kreslený styl) ---------- */
+  const O = {};
+  O.programy = () => `<figure class="tipobr papir"><div class="dva">
+    <div><b class="ruka">Program A · 4 řádky</b><pre class="py"><span class="rad"><span class="n">1</span>pocet = 0</span>\n<span class="rad"><span class="n">2</span>for i in range(n):</span>\n<span class="rad"><span class="n">3</span>    for j in range(n):</span>\n<span class="rad"><span class="n">4</span>        pocet = pocet + 1</span></pre><p class="ruka">pro každé číslo projde celý seznam znovu</p></div>
+    <div><b class="ruka">Program B · 8 řádků</b><pre class="py"><span class="rad"><span class="n">1</span>pocet = 0</span>\n<span class="rad"><span class="n">2</span>soucet = 0</span>\n<span class="rad"><span class="n">3</span>nejvetsi = 0</span>\n<span class="rad"><span class="n">4</span>for i in range(n):</span>\n<span class="rad"><span class="n">5</span>    pocet = pocet + 1</span>\n<span class="rad"><span class="n">6</span>    soucet = soucet + i</span>\n<span class="rad"><span class="n">7</span>    if i > nejvetsi:</span>\n<span class="rad"><span class="n">8</span>        nejvetsi = i</span></pre><p class="ruka">projde čísla jednou</p></div></div>
+    <figcaption class="ruka">n je tu jen počet čísel v seznamu, který program dostane. Oba dostanou seznam s 1 000 čísly.</figcaption></figure>`;
+  O.kartoteka = (sipka) => `<figure class="tipobr papir"><svg class="ilu ruka" viewBox="0 0 420 150" role="img" aria-label="Kartotéka s 1 000 kartami seřazenými od A do Ž">
+    <rect x="20" y="40" width="380" height="90" rx="6" fill="var(--card)" stroke="currentColor" stroke-width="2.5"/>
+    ${Array.from({ length: 30 }, (_, i) => `<line x1="${34 + i * 12.4}" y1="28" x2="${34 + i * 12.4}" y2="110" stroke="currentColor" stroke-width="1.4"/>`).join("")}
+    <text x="30" y="22">A</text><text x="390" y="22" text-anchor="end">Ž</text><text x="210" y="146" text-anchor="middle">1 000 karet seřazených podle abecedy</text>
+    ${sipka ? `<path d="M30 70 h70" stroke="var(--red)" stroke-width="4" fill="none" marker-end="url(#sipR)"/><text x="108" y="66" style="fill:var(--red)">po jedné zleva</text>` : `<text x="210" y="80" text-anchor="middle" style="font-size:30px;fill:var(--red)">?</text>`}
+    <defs><marker id="sipR" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--red)"/></marker></defs></svg></figure>`;
+  O.razitka = () => `<figure class="tipobr papir"><div class="razky" aria-label="5 spisů po dvou razítkách a jedna obálka: 11 razítek" role="img">${Array.from({ length: 5 }, () => `<span class="spis"><i></i><i></i></span>`).join("")}<span class="obal"><i></i></span></div><figcaption class="ruka">5 spisů → 11 razítek. A 10 spisů?</figcaption></figure>`;
+  O.oslava = () => `<figure class="tipobr papir">${ILU.kruh(10, 45)}<figcaption class="ruka">10 lidí, 45 přípitků. Co když jich přijde dvakrát víc?</figcaption></figure>`;
+  O.prepinace = () => `<figure class="tipobr papir">${ILU.strom()}<figcaption class="ruka">3 přepínače → 8 kombinací. Každý přepínač je nahoře, nebo dole.</figcaption></figure>`;
+  O.vzorec = () => { const n = 10, a = 3 * n * n, b = 20 * n, c = 100, s = a + b + c; return `<figure class="tipobr papir"><div class="sloupec" role="img" aria-label="Pro n = 10: 3n² je 300, 20n je 200, 100 je 100 kroků">${[[a, "c0"], [b, "c1"], [c, "c2"]].map(x => `<i class="${x[1]}" style="width:${x[0] / s * 100}%"></i>`).join("")}</div><figcaption class="ruka">Pro n = 10: <span class="vz c0"></span> 3n² = 300 · <span class="vz c1"></span> 20n = 200 · <span class="vz c2"></span> 100 = 100. A pro n = 1 000?</figcaption></figure>`; };
+  O.tamzpet = () => `<figure class="tipobr papir">${ILU.tamZpet()}<figcaption class="ruka">Dvanáct číslic: asi milion pokusů. A čtrnáct číslic?</figcaption></figure>`;
+
+  /* ---------- náčrtky k zadáním zámků a k rozcvičce (nic z nich neprozrazuje výsledek) ---------- */
+  let mk = 0; const sip = (barva = "currentColor") => { const id = "w2s" + (++mk); return [`<defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M0 0L10 5L0 10z" fill="${barva}"/></marker></defs>`, `url(#${id})`]; };
+  const fig = (svg, cap, popis) => `<figure class="tipobr papir"${popis ? ` role="img" aria-label="${popis}"` : ""}>${svg}${cap ? `<figcaption class="ruka">${cap}</figcaption>` : ""}</figure>`;
+  /* Z1: jízdenky v řadě, revizor porovnává sousedy */
+  O.jizdenky = () => { const [d, m] = sip("var(--red)"), c = [312, 518, 518, 207, 944, 131]; return fig(`<svg class="ilu ruka" viewBox="0 0 440 120" role="img" aria-label="Šest jízdenek v řadě; revizor porovnává každou jízdenku s tou předchozí">${d}${c.map((x, i) => `<rect x="${14 + i * 70}" y="44" width="56" height="34" rx="4" fill="var(--card)" stroke="currentColor" stroke-width="2"/><text x="${42 + i * 70}" y="66" text-anchor="middle">${x}</text><text x="${42 + i * 70}" y="96" text-anchor="middle" class="m">[${i}]</text>`).join("")}<path d="M112 40 Q147 6 182 40" stroke="var(--red)" stroke-width="2.5" fill="none" marker-end="${m}"/><text x="147" y="16" text-anchor="middle" style="fill:var(--red)">stejné? kopie!</text><path d="M252 40 Q287 14 322 40" stroke="currentColor" stroke-width="2" fill="none" marker-end="${m}"/><text x="287" y="22" text-anchor="middle" class="m">jiné</text></svg>`, "Revizor porovná jízdenku s tou, která je před ní. Kolik takových dvojic sousedů vlak má?"); };
+  /* Z3: tabulka porovnání každý s každým */
+  O.playlist = () => fig(ILU.mrizka(6, 6, { trojuhelnik: true, nahore: "skladba, se kterou se porovnává", vlevo: "skladba", popis: "Tabulka 6 krát 6: vyplněná jen nad úhlopříčkou, každá dvojice jednou" }), "Pro 6 skladeb: každé políčko nad úhlopříčkou je jedno porovnání. Nikdo sám se sebou, každá dvojice jednou.");
+  /* Z4: půlení registru, bez konce */
+  O.registr = () => { const [d, m] = sip(); const k = ["všechno", "půlka", "čtvrtka", "osmina", "…", "1"]; return fig(`<svg class="ilu ruka" viewBox="0 0 440 96" role="img" aria-label="Každá otázka zahodí polovinu: všechno, půlka, čtvrtka, osmina, a tak dál až jeden záznam">${d}${k.map((t, i) => { const x = 8 + i * 74, w = i === 4 ? 30 : Math.max(10, 60 / 2 ** Math.min(i, 3)); return `<rect x="${x + (60 - w) / 2}" y="22" width="${w}" height="34" rx="3" fill="${i === 5 ? "var(--red)" : "var(--tlog)"}" stroke="currentColor" stroke-width="1.6" ${i === 4 ? 'fill-opacity="0" stroke-dasharray="3 3"' : ""}/><text x="${x + 30}" y="78" text-anchor="middle">${t}</text>${i < 5 ? `<path d="M${x + 62} 39 h${10}" stroke="currentColor" stroke-width="2" marker-end="${m}"/>` : ""}`; }).join("")}</svg>`, "Každá otázka „je v levé půlce?“ zahodí polovinu. Kolikrát to jde, než zbude jediný záznam?"); };
+  /* Z5: kniha návštěv, první a poslední řádek */
+  O.kniha = () => fig(`<svg class="ilu ruka" viewBox="0 0 440 150" role="img" aria-label="Kniha návštěv: hledané jméno může být na prvním řádku, na posledním, nebo v knize vůbec není"><rect x="20" y="10" width="200" height="130" rx="4" fill="var(--card)" stroke="currentColor" stroke-width="2.5"/>${Array.from({ length: 9 }, (_, i) => `<line x1="34" y1="${26 + i * 13}" x2="206" y2="${26 + i * 13}" stroke="currentColor" stroke-width="1" opacity=".5"/>`).join("")}<rect x="30" y="18" width="180" height="12" fill="var(--t1)" opacity=".55"/><rect x="30" y="122" width="180" height="12" fill="var(--red)" opacity=".55"/><text x="236" y="29">1. řádek: nejlepší případ</text><text x="236" y="133" style="fill:var(--red)">poslední řádek: nejhorší</text><text x="236" y="81" class="m">nebo tam vůbec není?</text></svg>`, "Kde musí jméno být, aby vrátný četl nejkratší dobu? A nejdéle?");
+  /* Z6: řada přepínačů */
+  O.trezor = n => fig(`<div class="prep6" role="img" aria-label="Přepínače trezoru, každý nahoře, nebo dole">${[1, 0, 0, 1, 1, 0, 1, 0].map(x => `<span class="${x ? "on" : ""}">${x}</span>`).join("")}<span style="border-style:dashed;place-items:center">…</span></div>`, `Celkem ${n} přepínačů a každý má 2 polohy. Každý přepínač navíc zdvojnásobí počet kombinací.`);
+  /* Z8: číslice čísla a jeho odmocniny */
+  O.cislice = () => fig(`<svg class="ilu ruka" viewBox="0 0 440 112" role="img" aria-label="Dvanáctimístné číslo a jeho odmocnina, která má 6 číslic"><text x="8" y="24">12 číslic</text><rect x="90" y="10" width="300" height="20" fill="var(--t2n)" stroke="currentColor" stroke-width="1.6"/><text x="8" y="64">odmocnina</text><rect x="90" y="50" width="150" height="20" fill="var(--tn)" stroke="currentColor" stroke-width="1.6"/><text x="250" y="65">6 číslic: asi 10⁶ pokusů</text><text x="8" y="102" class="m">A kolik číslic má odmocnina čísla se 129 číslicemi?</text></svg>`, "Dělitele stačí zkoušet do odmocniny. Odmocnina má zhruba polovinu číslic.");
+  /* rozcvička */
+  O.abeceda = () => fig(`<svg class="ilu ruka" viewBox="0 0 440 90" role="img" aria-label="Papír s abecedou A až Z a stopky"><rect x="10" y="8" width="320" height="74" rx="3" fill="var(--card)" stroke="currentColor" stroke-width="2"/><text x="24" y="38" style="font-size:20px">A B C D E F G H I J K L M</text><text x="24" y="68" style="font-size:20px">N O P Q R S T U V W X Y Z</text><circle cx="390" cy="48" r="30" fill="var(--card)" stroke="currentColor" stroke-width="3"/><path d="M390 48 L390 26 M390 48 L406 56" stroke="var(--red)" stroke-width="3"/><rect x="382" y="8" width="16" height="8" fill="currentColor"/></svg>`, "26 písmen pro každého. Stopky ukáží každému jiný čas.");
+  O.osa = () => { const X = v => 20 + v * 4; return fig(`<svg class="ilu ruka" viewBox="0 0 440 100" role="img" aria-label="Číselná osa od 1 do 100: hádám 50, pak 25, pak 37"><line x1="${X(1)}" y1="50" x2="${X(100)}" y2="50" stroke="currentColor" stroke-width="2.5"/><text x="${X(1)}" y="80" text-anchor="middle">1</text><text x="${X(100)}" y="80" text-anchor="middle">100</text>${[[50, "1.: 50? „míň“", 22, "start", 4], [25, "2.: 25? „víc“", 22, "middle", 0], [37, "3.: 37?", 94, "middle", 0]].map(g => `<line x1="${X(g[0])}" y1="36" x2="${X(g[0])}" y2="64" stroke="var(--red)" stroke-width="3"/><text x="${X(g[0]) + g[4]}" y="${g[2]}" text-anchor="${g[3]}" style="fill:var(--red)">${g[1]}</text>`).join("")}<rect x="${X(50)}" y="44" width="${X(100) - X(50)}" height="12" fill="currentColor" opacity=".18"/><rect x="${X(1)}" y="44" width="${X(25) - X(1)}" height="12" fill="currentColor" opacity=".18"/></svg>`, "Prostředek toho, co zbývá: šedé úseky už jsou vyřazené."); };
+  O.skladani = () => fig(`<svg class="ilu ruka" viewBox="0 0 440 110" role="img" aria-label="Papír po 1, 2 a 3 přeloženích: 2, 4 a 8 políček; po čtvrtém přeložení to spočítáte sami">${[[2, 1], [2, 2], [4, 2], [0, 0]].map(([c, r], i) => { if (!c) { const x = 14 + i * 108; return `<rect x="${x}" y="14" width="84" height="64" fill="var(--card)" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4"/><text x="${x + 42}" y="56" text-anchor="middle" style="font-size:30px;fill:var(--red)">?</text><text x="${x + 42}" y="100" text-anchor="middle">po 4. → ?</text>`; } const x = 14 + i * 108, w = 84, h = 64; let l = ""; for (let k = 1; k < c; k++) l += `<line x1="${x + k * w / c}" y1="14" x2="${x + k * w / c}" y2="${14 + h}" stroke="currentColor" stroke-dasharray="4 3" stroke-width="1.4"/>`; for (let k = 1; k < r; k++) l += `<line x1="${x}" y1="${14 + k * h / r}" x2="${x + w}" y2="${14 + k * h / r}" stroke="currentColor" stroke-dasharray="4 3" stroke-width="1.4"/>`; return `<rect x="${x}" y="14" width="${w}" height="${h}" fill="var(--card)" stroke="currentColor" stroke-width="2"/>${l}<text x="${x + w / 2}" y="100" text-anchor="middle">po ${i + 1}. → ${c * r}</text>`; }).join("")}</svg>`, "Po prvním přeložení 2 políčka, po druhém 4, po třetím 8. Kolik jich bude po čtvrtém? Zjistěte to na skutečném papíře.");
+  /* domácí hra · oprav detektiva: čtyři pravidla ze hry vedle sebe */
+  O.pravidla = () => fig(`<div class="pravidla4">${[["Každý s každým", "n · (n − 1) / 2", ILU.kruh(4, 6)], ["Půlení", "kolikrát jde půlit", ILU.pruhy([8, 4, 2, 1])], ["Zdvojování", "každý kus navíc práci zdvojnásobí", ILU.strom()], ["Zahoď konstanty", "2n i n jsou O(n)", ILU.krivky(["n"])]].map(p => `<div><b>${p[0]}</b><small>${p[1]}</small>${p[2]}</div>`).join("")}</div>`, "Čtyři pravidla ze hry. Které z nich detektiv porušil?");
+
+  /* =================== Spis 63 000: obrázky k tipům a náčrtky k zadáním (nic z nich neprozrazuje výsledek zámku) =================== */
+  const kod = (radky, oz = []) => `<pre class="py">${radky.map((r, i) => `<span class="rad"><span class="n">${i + 1}</span>${oz.includes(i + 1) ? `<mark>${esc(r)}</mark>` : esc(r)}</span>`).join("\n")}</pre>`;
+  /* tip A1: mřížka 3 × 3 */
+  O.mriz3 = () => fig(`<div class="dva" style="align-items:center">${kod(["for i in range(n):", "    for j in range(n):", "        pocet = pocet + 1"], [3])}${mriz(3, 3, () => "on", "Mřížka 3 krát 3", 120)}</div>`, "Pro n = 3: tři průchody vnějšího cyklu (řádky) a v každém tři průchody vnitřního (sloupce). A pro n = 10?");
+  /* tip A2: odsazení rozhoduje */
+  O.odsazeni = () => fig(`<div class="dva"><div><b class="ruka">v sobě</b><pre class="py odsaz"><span class="rad"><span class="n">1</span>for i in range(n):</span>\n<span class="rad"><span class="n">2</span><span class="vn">    for j in range(n):</span></span>\n<span class="rad"><span class="n">3</span><span class="vn">        krok</span></span></pre></div><div><b class="ruka">za sebou</b><pre class="py odsaz"><span class="rad"><span class="n">1</span>for i in range(n):</span>\n<span class="rad"><span class="n">2</span><span class="vn">    krok</span></span>\n<span class="rad"><span class="n">3</span>for i in range(n):</span>\n<span class="rad"><span class="n">4</span><span class="vn">    krok</span></span></pre></div></div>`, "Co je odsazené pod cyklem, patří do něj. Tip je o pravém kódu: druhý cyklus začne, až první skončí.");
+  /* tip A3: kalendář, týdny po 7 dnech */
+  O.kalendar = () => fig(`<div class="kal" role="img" aria-label="Kalendář: 3 týdny po 7 dnech">${["Po", "Út", "St", "Čt", "Pá", "So", "Ne"].map(d => `<b>${d}</b>`).join("")}${Array.from({ length: 21 }, (_, i) => `<span>${i + 1}</span>`).join("")}</div>`, "Vnější cyklus jsou týdny, vnitřní dny v týdnu. Když přibude týden, změní se těch 7?");
+  /* tip A4: lupa nad slovem in */
+  O.lupa = () => fig(`<svg class="ilu ruka" viewBox="0 0 440 130" role="img" aria-label="Řádek kódu if jmeno in seznam a lupa nad slovem in"><rect x="10" y="40" width="300" height="40" rx="6" fill="#191b1f" stroke="currentColor"/><text x="24" y="66" style="fill:#eee7d8;font-family:var(--f-mo);font-size:18px">if jmeno in seznam:</text><circle cx="138" cy="60" r="34" fill="none" stroke="var(--red)" stroke-width="4"/><line x1="162" y1="84" x2="196" y2="118" stroke="var(--red)" stroke-width="8" stroke-linecap="round"/><text x="330" y="52">Jedno slovo.</text><text x="330" y="76">Kolik práce</text><text x="330" y="100">je uvnitř?</text></svg>`);
+  /* tip A5: žába skáče vždy na dvojnásobek */
+  O.zaba = () => { const [d, m] = sip("var(--tlog)"), X = v => 20 + v * 3; return fig(`<svg class="ilu ruka" viewBox="0 0 440 116" role="img" aria-label="Žába začíná na 1 a skáče na 2, 4, 8, 16, 32, 64, 128 a dál až za 1 000">${d}<line x1="20" y1="84" x2="430" y2="84" stroke="currentColor" stroke-width="2"/>${[[1, 2], [2, 4], [4, 8], [8, 16], [16, 32], [32, 64], [64, 128]].map(([a, b]) => `<path d="M${X(a)} 82 Q${(X(a) + X(b)) / 2} ${82 - Math.min(66, 6 + (X(b) - X(a)) * .45)} ${X(b)} 82" stroke="var(--tlog)" stroke-width="2.2" fill="none" ${X(b) - X(a) > 20 ? `marker-end="${m}"` : ""}/>`).join("")}${[1, 16, 32, 64, 128].map(v => `<text x="${X(v)}" y="104" text-anchor="middle" class="m">${v}</text>`).join("")}<text x="430" y="16" text-anchor="end" class="m">1 000 je až daleko vpravo →</text></svg>`, "i = 1, 2, 4, 8, … Každý skok je dvakrát delší než ten předchozí."); };
+  /* zadání A1: auta na mapě, každá dvojice jednou */
+  O.auta = () => { const P = [[70, 40], [210, 22], [350, 52], [290, 120], [120, 118]]; let c = ""; for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) c += `<line x1="${P[i][0]}" y1="${P[i][1]}" x2="${P[j][0]}" y2="${P[j][1]}" stroke="var(--tn2)" stroke-width="1.8" stroke-dasharray="5 4"/>`;
+    return fig(`<svg class="ilu ruka" viewBox="0 0 420 150" role="img" aria-label="Pět aut na mapě, každá dvojice aut je spojená čárou">${c}${P.map((p, i) => `<rect x="${p[0] - 18}" y="${p[1] - 10}" width="36" height="20" rx="6" fill="var(--card)" stroke="currentColor" stroke-width="2"/><circle cx="${p[0] - 9}" cy="${p[1] + 11}" r="4" fill="currentColor"/><circle cx="${p[0] + 9}" cy="${p[1] + 11}" r="4" fill="currentColor"/><text x="${p[0]}" y="${p[1] + 5}" text-anchor="middle" style="font-size:12px">${i}</text>`).join("")}</svg>`, "Pro 5 aut: každá čára je jedna kontrola srážky. Nikdo sám se sebou, žádná dvojice dvakrát."); };
+  /* zadání A2: tři fáze načítání */
+  /* domácí hra 2: pixelová ikona (želva studia Pomalá želva), 8 řádků × 10 sloupců */
+  O.pixely = () => { const P = ["0000000000", "0011110000", "0111111000", "1111111011", "1111111111", "0111111100", "0110011000", "0000000000"]; let r = "";
+    P.forEach((row, i) => [...row].forEach((c, j) => { r += `<rect x="${6 + j * 22}" y="${6 + i * 22}" width="20" height="20" fill="${c === "1" ? (i < 5 && j < 7 ? "var(--tn)" : "var(--ok)") : "var(--card)"}" stroke="currentColor" stroke-width=".8" opacity="${c === "1" ? 1 : .5}"/>`; }));
+    return fig(`<svg class="ilu ruka" viewBox="0 0 230 186" role="img" aria-label="Pixelová ikona želvy: 8 řádků po 10 pixelech" style="max-width:300px">${r}</svg>`, "Ikona 8 × 10 pro představu: každý čtvereček je jeden pixel a program navštíví každý právě jednou."); };
+  O.faze = (pole, cap) => fig(`<div class="faze3" role="img" aria-label="Úseky kódu po sobě: ${pole.join(", ")}">${pole.map(t => `<span>${t}</span>`).join("")}</div>`, cap);
+  O.vykaz = k => fig(`<div class="scroll"><table class="stopa rozp"><thead><tr><th>zaměstnanec</th>${["1.", "2.", "3.", "…", k + "."].map(d => `<th class="c">${d}</th>`).join("")}</tr></thead><tbody>${["1", "2", "3", "…"].map(s => `<tr><td>${s}</td>${Array.from({ length: 5 }, () => `<td class="c">${s === "…" ? "…" : "✓"}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`, `Výkaz: řádek je zaměstnanec, sloupců je pokaždé ${k}.`);
+  O.hrdlo = () => fig(`<svg class="ilu ruka" viewBox="0 0 440 140" role="img" aria-label="Láhev s úzkým hrdlem: celý kód teče tak rychle, jak dovolí nejužší místo"><path d="M20 30 H250 Q300 30 320 58 H420 V82 H320 Q300 110 250 110 H20 Z" fill="var(--card)" stroke="currentColor" stroke-width="2.5"/>${["řádek", "řádek", "řádek", "řádek"].map((t, i) => `<rect x="${34 + i * 52}" y="58" width="44" height="24" rx="3" fill="var(--tn)" fill-opacity=".35" stroke="currentColor" stroke-width="1.2"/><text x="${56 + i * 52}" y="75" text-anchor="middle" style="font-size:13px">${t}</text>`).join("")}<text x="370" y="78" text-anchor="middle" style="fill:var(--red);font-size:22px">?</text><text x="370" y="130" text-anchor="middle" style="font-size:17px">úzké hrdlo</text></svg>`, "Kód je tak rychlý, jak dovolí jeho nejpomalejší řádek uvnitř cyklu. Hledej řádek, který se tváří jako jeden krok.");
+  O.nacitani = () => fig(`<div class="faze3" role="img" aria-label="Načítání má tři fáze po sobě: názvy, ikony, rozmístění"><span>názvy<small>řádky 1–2</small></span><span>ikony<small>řádky 3–4</small></span><span>rozmístění<small>řádky 5–7</small></span></div>`, "Tři fáze po sobě. Šířky v obrázku jsou jen pro představu: jak dlouho která trvá, spočítáte vy.");
+  /* zadání A3: rozpis hlídek */
+  O.rozpis = () => fig(`<div class="scroll"><table class="stopa rozp"><thead><tr><th>strážný</th>${["Po", "Út", "St", "Čt", "Pá"].map(d => `<th class="c">${d}</th>`).join("")}</tr></thead><tbody>${["1", "2", "3", "…"].map(s => `<tr><td>${s}</td>${Array.from({ length: 5 }, () => `<td class="c">${s === "…" ? "…" : "✓"}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`, "Rozpis: řádek je strážný, sloupec den, každá fajfka jeden průchod řádkem 4.");
+  /* zadání A4: dva seznamy bez shody */
+  O.seznamy = (nl = "pozvaní", np = "potvrdili", L = ["Adam", "Bea", "Cyril", "…"], P = ["Xenie", "Yvona", "Zdeněk", "…"], cap) => { const [d, m] = sip("var(--red)");
+    return fig(`<svg class="ilu ruka" viewBox="0 0 440 150" role="img" aria-label="Položka z levého seznamu se porovná se všemi položkami pravého seznamu">${d}<text x="70" y="16" text-anchor="middle">${nl}</text><text x="350" y="16" text-anchor="middle">${np}</text>${L.map((t, i) => `<rect x="20" y="${26 + i * 30}" width="100" height="24" rx="4" fill="${i === 0 ? "var(--zl)" : "var(--card)"}" stroke="currentColor" stroke-width="1.6"/><text x="70" y="${43 + i * 30}" text-anchor="middle">${t}</text>`).join("")}${P.map((t, i) => `<rect x="300" y="${26 + i * 30}" width="100" height="24" rx="4" fill="var(--card)" stroke="currentColor" stroke-width="1.6"/><text x="350" y="${43 + i * 30}" text-anchor="middle">${t}</text>${i < 3 ? `<path d="M122 38 L296 ${38 + i * 30}" stroke="var(--red)" stroke-width="1.8" fill="none" marker-end="${m}"/><text x="${280}" y="${33 + i * 30}" text-anchor="end" style="fill:var(--red);font-size:13px">≠</text>` : ""}`).join("")}</svg>`, cap || "Adam se hledá mezi potvrzenými: shodu nenajde, takže projde celý pravý seznam. Pak přijde na řadu Bea."); };
+  /* zadání A5: bloky rostou na dvojnásobek */
+  O.bloky = (co = "soubor", cap = "Blok má 1, 2, 4, 8, … bajtů. Kolikrát se musí zdvojnásobit, než poprvé pojme celý soubor?") => fig(`<svg class="ilu ruka" viewBox="0 0 440 110" role="img" aria-label="Bloky velikosti 1, 2, 4, 8, 16 a 32 a dlouhý pruh: ${co}">${[1, 2, 4, 8, 16, 32].map((v, i) => { const s = 6 + Math.sqrt(v) * 6, x = [10, 34, 66, 106, 158, 226][i]; return `<rect x="${x}" y="${60 - s}" width="${s}" height="${s}" fill="var(--tlog)" fill-opacity=".55" stroke="currentColor" stroke-width="1.6"/><text x="${x + s / 2}" y="76" text-anchor="middle" class="m">${v}</text>`; }).join("")}<text x="300" y="44">… a dál</text><rect x="10" y="88" width="420" height="14" fill="var(--t2n)" fill-opacity=".35" stroke="currentColor" stroke-width="1.6"/><text x="425" y="84" text-anchor="end" class="m">${co}</text></svg>`, cap);
+  /* pravidla hry 2 vedle sebe (verdikt a domácí hra) */
+  O.pravidla2 = () => fig(`<div class="pravidla4 p5">${[["V sobě: násobit", "n · n", mriz(3, 3, () => "on", "Mřížka 3 krát 3", 90)], ["Za sebou: sečíst", "vyhrává největší úsek", ILU.useky([["n", 10, "tn"], ["n · n", 100, "tn2"]])], ["Pevný vnitřní", "7 · n je O(n)", mriz(2, 7, () => "on", "Mřížka 2 krát 7", 120)], ["Skrytý cyklus", "in, index, count, pop(0)", ILU.rentgen()], ["Zdvojování", "kolikrát jde zdvojit", ILU.pruhy([1, 2, 4, 8])]].map(p => `<div><b>${p[0]}</b><small>${p[1]}</small>${p[2]}</div>`).join("")}</div>`, "Pět pravidel ze hry Spis 63 000.");
+
+  /* =================== Rekurze, řazení a paměť: obrázky k tipům a náčrtky k zadáním (neprozrazují výsledek) =================== */
+  const kartyRada = (hodnoty, x0, y, w = 30, opts = {}) => hodnoty.map((v, i) => `<rect x="${x0 + i * (w + 6)}" y="${y}" width="${w}" height="40" rx="4" fill="${opts.barva || "var(--card)"}" stroke="currentColor" stroke-width="1.6"/><text x="${x0 + i * (w + 6) + w / 2}" y="${y + 26}" text-anchor="middle" style="font-size:14px">${v}</text>`).join("");
+  /* příprava L1: matrjoška */
+  O.matrjoska = () => fig(`<svg class="ilu ruka" viewBox="0 0 440 150" role="img" aria-label="Čtyři matrjošky od největší po nejmenší: odpocet 3, 2, 1 a 0">${[[60, 52, "odpocet(3)"], [175, 42, "odpocet(2)"], [275, 33, "odpocet(1)"], [360, 25, "odpocet(0)"]].map(([x, r, t], i) => `<ellipse cx="${x}" cy="${118 - r * 1.1}" rx="${r * .78}" ry="${r * 1.1}" fill="${i === 3 ? "var(--zl)" : "var(--card)"}" stroke="currentColor" stroke-width="2"/><circle cx="${x}" cy="${118 - r * 2.2 - r * .32}" r="${r * .5}" fill="var(--card)" stroke="currentColor" stroke-width="2"/><text x="${x}" y="142" text-anchor="middle" style="font-size:13px">${t}</text>`).join("")}<text x="360" y="72" text-anchor="middle" style="fill:var(--red);font-size:13px">Start!</text></svg>`, "Každé volání otevře menší panenku. Ta nejmenší už nejde otevřít: to je základní případ.");
+  /* tip C0: začátek stromu fib(5) */
+  O.stromQ = () => fig(`<svg class="ilu ruka" viewBox="0 0 440 130" role="img" aria-label="Začátek stromu volání: f(5) zavolá f(4) a f(3), pod nimi otazníky"><rect x="196" y="8" width="48" height="24" rx="5" fill="var(--tn2)" stroke="currentColor" stroke-width="1.8"/><text x="220" y="25" text-anchor="middle">f(5)</text>${[[110, "f(4)"], [330, "f(3)"]].map(([x, t]) => `<line x1="220" y1="32" x2="${x}" y2="60" stroke="currentColor" stroke-width="1.5"/><rect x="${x - 24}" y="60" width="48" height="24" rx="5" fill="var(--card)" stroke="currentColor" stroke-width="1.6"/><text x="${x}" y="77" text-anchor="middle">${t}</text><line x1="${x}" y1="84" x2="${x - 40}" y2="108" stroke="currentColor" stroke-dasharray="4 4"/><line x1="${x}" y1="84" x2="${x + 40}" y2="108" stroke="currentColor" stroke-dasharray="4 4"/><text x="${x - 44}" y="124" style="fill:var(--red)">?</text><text x="${x + 38}" y="124" style="fill:var(--red)">?</text>`).join("")}</svg>`, "Každé volání fib s n ≥ 2 spustí dvě další. Kreslete, dokud nedojdete k f(1) a f(0).");
+  /* tip C1: karty už seřazené */
+  O.serazene = () => fig(`<svg class="ilu ruka" viewBox="0 0 440 70" role="img" aria-label="Řada karet 1 až 9 už seřazená a tři tečky až do 100">${kartyRada([1, 2, 3, 4, 5, 6, 7, 8, 9], 6, 14)}<text x="334" y="40">… 100</text></svg>`, "Karty už jsou seřazené. Půlka přesto každou vezme a podívá se doleva.");
+  /* tip C2: dvě hromádky po 4 */
+  O.hromadky4 = () => fig(`<svg class="ilu ruka" viewBox="0 0 440 120" role="img" aria-label="Dvě seřazené hromádky po čtyřech kartách a prázdné místo pro výsledek">${[0, 1, 2, 3].map(i => `<rect x="${30 + i * 4}" y="${60 - i * 10}" width="56" height="40" rx="4" fill="var(--card)" stroke="currentColor" stroke-width="1.5"/><rect x="${150 + i * 4}" y="${60 - i * 10}" width="56" height="40" rx="4" fill="var(--card)" stroke="currentColor" stroke-width="1.5"/>`).join("")}<text x="70" y="56" text-anchor="middle">vrch</text><text x="190" y="56" text-anchor="middle">vrch</text><rect x="300" y="30" width="110" height="70" rx="6" fill="none" stroke="currentColor" stroke-dasharray="6 5"/><text x="355" y="70" text-anchor="middle">výsledek</text><text x="125" y="116" text-anchor="middle" class="m">levá · pravá</text></svg>`, "Porovnává se jen vrchní karta levé a vrchní karta pravé hromádky.");
+  /* tip C3: osm karet, první kolo */
+  O.osm = () => fig(`<svg class="ilu ruka" viewBox="0 0 440 120" role="img" aria-label="Osm karet, v prvním kole se slévají do dvojic, další kola jsou otazníky">${kartyRada([7, 2, 6, 3, 8, 1, 5, 4], 8, 8, 44)}${[0, 1, 2, 3].map(i => `<path d="M${14 + i * 100} 56 q 37 18 74 0" fill="none" stroke="var(--tn)" stroke-width="2.4"/>`).join("")}<text x="8" y="94" class="m">1. kolo: dvojice</text><text x="8" y="114" class="m">2. kolo: čtveřice · … a kolik kol ještě?</text></svg>`);
+  /* tip C4: krabice s milionem karet a stůl */
+  O.krabice = () => fig(`<svg class="ilu ruka" viewBox="0 0 440 130" role="img" aria-label="Krabice s milionem karet a vedle stůl, na kterém je místo navíc s otazníkem"><path d="M20 50 L150 50 L150 120 L20 120 Z" fill="var(--card)" stroke="currentColor" stroke-width="2"/><path d="M20 50 L44 30 L174 30 L150 50 M174 30 L174 100 L150 120" fill="none" stroke="currentColor" stroke-width="2"/><text x="85" y="92" text-anchor="middle">1 000 000</text><text x="85" y="110" text-anchor="middle" class="m">karet</text><rect x="230" y="70" width="190" height="14" fill="var(--card)" stroke="currentColor" stroke-width="2"/><line x1="245" y1="84" x2="245" y2="124" stroke="currentColor" stroke-width="3"/><line x1="405" y1="84" x2="405" y2="124" stroke="currentColor" stroke-width="3"/><text x="325" y="56" text-anchor="middle" style="fill:var(--red);font-size:22px">?</text><text x="325" y="20" text-anchor="middle" class="m">místo navíc</text></svg>`, "Vstup v krabici se nepočítá. Kolik místa zabere na stole to, co si algoritmus odkládá stranou?");
+  /* tip C5: seznam proti šuplíkům */
+  O.supliky = () => { const [d, m] = sip("var(--red)"); return fig(`<svg class="ilu ruka" viewBox="0 0 440 130" role="img" aria-label="Vlevo řada jmen, kterou je třeba projít, vpravo skříňka s šuplíky a šipka do jediného šuplíku">${d}${["Ema", "Jan", "Lea", "Ota", "…"].map((t, i) => `<rect x="10" y="${6 + i * 24}" width="80" height="20" rx="3" fill="var(--card)" stroke="currentColor" stroke-width="1.3"/><text x="50" y="${21 + i * 24}" text-anchor="middle" style="font-size:12px">${t}</text>`).join("")}<text x="100" y="66" class="m">seznam</text>${[0, 1, 2, 3].map(r => [0, 1].map(c => `<rect x="${270 + c * 76}" y="${10 + r * 28}" width="70" height="24" rx="3" fill="${r === 2 && c === 1 ? "var(--zl)" : "var(--card)"}" stroke="currentColor" stroke-width="1.4"/><circle cx="${305 + c * 76}" cy="${22 + r * 28}" r="2.5" fill="currentColor"/>`).join("")).join("")}<path d="M200 105 Q 300 120 344 82" stroke="var(--red)" stroke-width="2" fill="none" marker-end="${m}"/><text x="196" y="102" text-anchor="end" style="fill:var(--red)">x</text><text x="345" y="128" text-anchor="middle" class="m">slovník</text></svg>`, "Seznam se prochází jméno po jménu. Slovník z hodnoty spočítá, do kterého šuplíku se podívat."); };
+  /* tip C6: mapa 1 × 1 */
+  O.mapa11 = () => fig(`<svg class="ilu ruka" viewBox="0 0 440 120" role="img" aria-label="Malá mapa: jeden blok regálů, start vlevo nahoře, cíl vpravo dole"><rect x="150" y="20" width="140" height="80" fill="var(--card)" stroke="currentColor" stroke-width="2"/><rect x="170" y="38" width="100" height="44" fill="var(--t2n)" fill-opacity=".25" stroke="currentColor" stroke-width="1.2"/><text x="220" y="64" text-anchor="middle" class="m">regál</text><circle cx="150" cy="20" r="7" fill="var(--ok)"/><text x="140" y="14" text-anchor="end">start</text><circle cx="290" cy="100" r="7" fill="var(--red)"/><text x="300" y="112">cíl</text></svg>`, "Pozor: ptáme se, kolikrát se funkce zavolá, ne kolik je cest.");
+  /* tip C7 a zadání C7: slovník s krabičkami (r, s) */
+  O.krabicky = () => fig(`<div class="supl supl2" role="img" aria-label="Slovník: krabičky s nálepkami (1, 1), (1, 2), (2, 1) a další s otazníkem">${[["(1, 1)", "2"], ["(1, 2)", "3"], ["(2, 1)", "3"], ["(2, 2)", "6"], ["…", "?"]].map(([a, b]) => `<span><small>${a}</small>${b}</span>`).join("")}</div>`, "Slovník pamet: nálepka je dvojice (r, s), uvnitř výsledek. Než funkce začne počítat, podívá se sem.");
+  /* zadání C0: výpis měření z vrátnice */
+  O.vypis = (radky, nadpis = "VÝPIS MĚŘENÍ") => fig(`<div class="uctenka"><b>${nadpis}</b>${radky.map(r => `<span>${r}</span>`).join("")}<i>— konec výpisu —</i></div>`);
+  /* zadání C1: tytéž karty pozpátku a seřazené */
+  O.dveRady = (n, cap = "Tytéž karty ve dvou krajních pořadích. Kolikrát se porovná v každém z nich?") => fig(`<svg class="ilu ruka" viewBox="0 0 440 120" role="img" aria-label="Dvě řady karet: jedna přesně pozpátku, druhá už seřazená"><text x="6" y="34">pozpátku</text>${kartyRada([n, n - 1, n - 2, "…", 2, 1].map(String), 100, 8, 44)}<text x="6" y="94">seřazené</text>${kartyRada([1, 2, 3, "…", n - 1, n].map(String), 100, 68, 44)}</svg>`, cap);
+  /* zadání C2: dvě hromádky různé výšky */
+  O.hromadky = (a, b) => { const h = v => 20 + 70 * v / Math.max(a, b); return fig(`<svg class="ilu ruka" viewBox="0 0 440 130" role="img" aria-label="Dvě seřazené hromádky: ${a} a ${b} karet"><rect x="80" y="${110 - h(a)}" width="90" height="${h(a)}" fill="var(--card)" stroke="currentColor" stroke-width="2"/>${Array.from({ length: 6 }, (_, i) => `<line x1="80" x2="170" y1="${110 - h(a) + (i + 1) * h(a) / 7}" y2="${110 - h(a) + (i + 1) * h(a) / 7}" stroke="currentColor" stroke-width=".6"/>`).join("")}<rect x="250" y="${110 - h(b)}" width="90" height="${h(b)}" fill="var(--card)" stroke="currentColor" stroke-width="2"/>${Array.from({ length: 6 }, (_, i) => `<line x1="250" x2="340" y1="${110 - h(b) + (i + 1) * h(b) / 7}" y2="${110 - h(b) + (i + 1) * h(b) / 7}" stroke="currentColor" stroke-width=".6"/>`).join("")}<text x="125" y="126" text-anchor="middle">${cele(a)} karet</text><text x="295" y="126" text-anchor="middle">${cele(b)} karet</text></svg>`, "Kdy porovnávání skončí nejdřív a kdy nejpozději?"); };
+  /* zadání C3: patra s otazníkem */
+  O.patraQ = () => fig(`<svg class="ilu ruka" viewBox="0 0 440 130" role="img" aria-label="Patra slévání: 1. patro, 2. patro, 3. patro a další s otazníkem; každé patro přesune všechny karty">${[1, 2, 3].map(p => `<rect x="60" y="${(p - 1) * 30 + 6}" width="300" height="22" rx="3" fill="var(--tn)" fill-opacity="${.25 + p * .2}" stroke="currentColor" stroke-width="1.4"/><text x="52" y="${(p - 1) * 30 + 22}" text-anchor="end" class="m">${p}.</text><text x="368" y="${(p - 1) * 30 + 22}" class="m">n přesunů</text>`).join("")}<text x="210" y="118" text-anchor="middle" style="fill:var(--red);font-size:20px">⋮ kolik pater?</text></svg>`);
+  /* zadání C4: stůl se dvěma místy */
+  O.stul = c => fig(`<div class="dva"><div class="pap"><b>zasouvání</b><p>krabice: ${cele(c)} karet</p><p>stůl: <b class="cer">?</b></p></div><div class="pap"><b>slévání</b><p>krabice: ${cele(c)} karet</p><p>stůl: <b class="cer">?</b></p></div></div>`, "Stejná krabice, dva postupy. Co si který odkládá na stůl?");
+  /* zadání C6: regály r × s a jedna cesta */
+  O.regaly = (r, s) => { const a = Math.min(44, 300 / Math.max(r, s)), W = s * a + 80, H = r * a + 40; let g = ""; for (let i = 0; i < r; i++) for (let j = 0; j < s; j++) g += `<rect x="${44 + j * a + 5}" y="${20 + i * a + 5}" width="${a - 10}" height="${a - 10}" fill="var(--t2n)" fill-opacity=".25" stroke="currentColor" stroke-width="1"/>`;
+    const xm = 44 + s * a, ym = 20 + r * a; let x = 44, y = 20, d = `M${x} ${y}`; for (let t = 0; t < r + s; t++) { const pr = x < xm - 1, dn = y < ym - 1; if (pr && (t % 2 === 0 || !dn)) x += a; else if (dn) y += a; d += ` L${x} ${y}`; }
+    return fig(`<svg class="ilu ruka" viewBox="0 0 ${W} ${H}" role="img" aria-label="Mapa archivu: ${r} řad a ${s} sloupců regálů a jedna cesta ze startu do cíle" style="max-width:${Math.min(440, W * 1.3)}px"><rect x="44" y="20" width="${s * a}" height="${r * a}" fill="none" stroke="currentColor" stroke-width="2"/>${g}<path d="${d}" fill="none" stroke="var(--red)" stroke-width="3"/><circle cx="44" cy="20" r="6" fill="var(--ok)"/><circle cx="${44 + s * a}" cy="${20 + r * a}" r="6" fill="var(--red)"/></svg>`, `Archiv ${r} × ${s}: červeně jedna z cest. Funkce je spočítá všechny, vy měříte, kolikrát se při tom zavolá.`); };
+
+  /* zadání C5: čtenáři bez duplicit */
+  O.ctenari = c => fig(`<svg class="ilu ruka" viewBox="0 0 440 70" role="img" aria-label="Řada čtenářů č. 1, 2, 3 až ${cele(c)}, žádný se neopakuje">${kartyRada(["č. 1", "č. 2", "č. 3", "č. 4", "…"], 6, 14, 56)}<text x="320" y="40">č. ${cele(c)}</text></svg>`, "Každý čtenář se zeptá: už jsem v seznamu videno? Nikdo tam ještě není, takže se každý zapíše.");
+  /* verdikt Spisu 2002 a domácí hra 3: co hra ukázala, na jednom obrázku */
+  O.pravidla3 = () => fig(`<div class="pravidla4 p5">${[["Zasouvání", "nejlépe n − 1, nejhůř n(n − 1)/2", mriz(4, 4, (i, j) => j > i ? "on" : "nic", "Trojúhelník porovnání", 100)], ["Slévání", "nejvýš a + b − 1 porovnání", `<svg class="ilu ruka" style="max-width:150px" viewBox="0 0 120 70" role="img" aria-label="Dvě hromádky se slévají do jedné">${kartyRada([1, 3], 4, 4, 22)}${kartyRada([2, 4], 64, 4, 22)}<path d="M30 50 L60 64 L90 50" fill="none" stroke="var(--red)" stroke-width="2"/></svg>`], ["Patra", "log n pater × n = O(n log n)", ILU.patra(8)], ["Paměť navíc", "zasouvání O(1), slévání O(n), rekurze O(n)", ILU.zasobnik(["f(2)", "f(1)", "f(0)"])], ["Slovník a memoizace", "in O(1); každý úkol jen jednou", `<div class="supl supl2" style="grid-template-columns:repeat(2,1fr)"><span><small>(1, 1)</small>2</span><span><small>(2, 1)</small>3</span></div>`]].map(p => `<div><b>${p[0]}</b><small>${p[1]}</small>${p[2]}</div>`).join("")}</div>`, "Spis 2002 na jednom obrázku.");
+  /* zadání C7: jak funkce s pamětí rozhoduje (bez čísel) */
+  O.memoTok = (kl = "(r, s)", co = "zavolá cesty dvakrát,") => { const [d, m] = sip("currentColor"); return fig(`<svg class="ilu ruka" viewBox="0 0 440 150" role="img" aria-label="Postup funkce s pamětí: je úkol ve slovníku? Ano: vrátí uložený výsledek. Ne: spočítá ho voláním, zapíše do slovníku a vrátí">${d}<rect x="150" y="6" width="140" height="34" rx="6" fill="var(--zl)" stroke="currentColor" stroke-width="1.8"/><text x="220" y="28" text-anchor="middle">je ${kl} ve slovníku?</text><path d="M170 40 L90 76" stroke="currentColor" stroke-width="1.8" marker-end="${m}"/><path d="M270 40 L350 76" stroke="currentColor" stroke-width="1.8" marker-end="${m}"/><text x="118" y="56" text-anchor="end" style="fill:var(--ok)">ano</text><text x="322" y="56" style="fill:var(--red)">ne</text><rect x="10" y="80" width="160" height="40" rx="6" fill="var(--card)" stroke="currentColor" stroke-width="1.6"/><text x="90" y="105" text-anchor="middle" style="font-size:13px">vrátí uložený výsledek</text><rect x="250" y="80" width="180" height="58" rx="6" fill="var(--card)" stroke="currentColor" stroke-width="1.6"/><text x="340" y="100" text-anchor="middle" style="font-size:13px">${co}</text><text x="340" y="118" text-anchor="middle" style="font-size:13px">výsledek zapíše</text><text x="340" y="134" text-anchor="middle" style="font-size:13px">do slovníku a vrátí</text></svg>`, "Ve větvi „ano“ se už dál nevolá. Kolikrát se tedy dostane do větve „ne“?"); };
+  /* domácí hra 3: tvoje karty a schody */
+  O.mojeKarty = k => fig(`<svg class="ilu ruka" viewBox="0 0 440 70" role="img" aria-label="Tvoje karty: ${k.join(", ")}">${kartyRada(k, 40, 14, 56, { barva: "var(--zl)" })}</svg>`, "Tvoje karty. Napiš si je na pět papírků a řaď je opravdu rukama.");
+  O.schody = () => { const [d, m] = sip("var(--red)"); let st = ""; for (let i = 0; i < 5; i++) st += `<path d="M${40 + i * 70} ${130 - i * 22} h70 v-22" fill="none" stroke="currentColor" stroke-width="2.4"/>`;
+    return fig(`<svg class="ilu ruka" viewBox="0 0 440 150" role="img" aria-label="Schodiště o pěti schodech, šipky ukazují krok o jeden a krok o dva schody">${d}<path d="M10 130 H40" stroke="currentColor" stroke-width="2.4"/>${st}<path d="M60 118 Q 95 86 130 96" fill="none" stroke="var(--red)" stroke-width="2" marker-end="${m}"/><text x="70" y="84" style="fill:var(--red);font-size:13px">+1</text><path d="M130 96 Q 200 30 270 52" fill="none" stroke="var(--red)" stroke-width="2" marker-end="${m}"/><text x="196" y="40" style="fill:var(--red);font-size:13px">+2</text><text x="300" y="14" text-anchor="end" class="m">nahoře →</text></svg>`, "Na každém schodu se rozhoduješ: o jeden, nebo o dva. Funkce zkusí obojí."); };
+  /* ---------- oživení ukázek, jakmile se objeví ---------- */
+  function ozivi(koren) { qa("[data-w]:not([data-ok])", koren).forEach(el => { const f = W[el.dataset.w]; if (!f) return; el.dataset.ok = 1; el.classList.add("widget"); f(el); }); }
+  const start = () => { ozivi(document); new MutationObserver(() => ozivi(document)).observe(document.body, { childList: true, subtree: true }); };
+  const w = (jm, o) => `<div data-w="${jm}"${o ? ` data-o="${esc(JSON.stringify(o))}"` : ""}></div>`;
+  return { start, w, O, cas, set tykat(x) { ty = !!x; } };
+})();
+
+/* Učebnice po hrách: přehledové stránky tří lekcí a rozcestník.
+   Každá lekce: co jste ve hře zažili (rozklik po zámcích s vysvětlením, obrázkem a ukázkou), plán čtení částí, slovníček pojmů.
+   Části lekcí jsou převzaté a doplněné lekce původního kurzu (stejná složka). Studentům tykáme. */
+W2.tykat = true;
+const UC = (() => {
+  /* kolik lekcí už studenti dostali (balíček po hře 1 má jen lekci 1 atd.); nastavuje sestavení */
+  const DOST = typeof UC_DOSTUPNE === "number" ? UC_DOSTUPNE : 3;
+  const L = {
+    l1: ["lekce_01_proc_rychlost_student.html", 1], l2: ["lekce_02_pocitame_kroky_student.html", 2], l3: ["lekce_03_big_o_student.html", 3],
+    l4: ["lekce_04_galerie_slozitosti_student.html", 4], l5: ["lekce_05_vyhledavani_student.html", 5], l8a: ["lekce_08a_analyza_kodu_student.html", 8],
+    l6: ["lekce_06_razeni_student.html", 6], l7: ["lekce_07_pripady_pamet_student.html", 7], l9: ["lekce_09_datove_struktury_student.html", 9],
+    l10: ["lekce_10_rekurze_student.html", 10], l8b: ["lekce_08b_maturitni_finale_student.html", 8]
+  };
+  const ref = (k, kotva, text) => `<a class="uc-ref" href="${L[k][0]}${kotva ? "#" + kotva : ""}">${text} →</a>`;
+  const KAP = {
+    1: {
+      spis: "Spis 129", hra: "Obálka, která měla počkat 40 biliard let", titul: "Kroky, růst a <em>zápis O</em>",
+      podtitul: "Proč rozdíl mezi dvěma správnými programy není „o trochu“, ale „o tisíce let“. Počítání kroků, zápis O, sedm tříd složitosti, logaritmus bez vzorce a vyhledávání.",
+      casti: [["l1", "Proč nás zajímá rychlost", "závod algoritmů, kalkulačka času, rychlejší počítač nepomůže", 40],
+        ["l2", "Počítáme kroky", "co je krok, vnořené cykly se násobí, trojúhelník a Gaussův trik", 45],
+        ["l3", "Zápis O", "dvě pravidla zjednodušení, test zdvojnásobením", 40],
+        ["l4", "Galerie tříd a logaritmus", "O(1) až O(2ⁿ), graf, hádej číslo, logaritmus jako půlení", 50],
+        ["l5", "Vyhledávání", "lineární a binární, nejlepší a nejhorší případ, hledání v textu", 50]],
+      /*OBSAH1*/zamky: [
+        { id: "R0", tag: "krok 0", tit: "Rozcvička: abeceda, hádání, papír", obr: () => W2.O.osa(),
+          hra: "Na začátku hry jste psali abecedu na čas, hádali číslo od 1 do 100 a skládali papír.",
+          vyklad: `<p>Tři pokusy, tři druhy růstu. <b>Abeceda</b>: každé písmeno jeden krok, 26 písmen 26 kroků. Práce roste přímo s počtem písmen, lineárně. <b>Hádání</b>: kdo se ptal na prostředek („je to víc než 50?“), zahodil pokaždé polovinu možností a uhodl každé číslo do 7 otázek, protože 2⁷ = 128 ≥ 100. Tomu se říká logaritmický růst. <b>Papír</b>: každé přeložení zdvojnásobí počet políček (1, 2, 4, 8, 16, …). Po 10 přeloženích je jich 1 024. Tohle je exponenciální růst, opak logaritmu.</p><p>Logaritmus a exponenciála jsou dvě strany téže věci: „kolikrát musím zdvojnásobit, abych dostal n“ je totéž jako „kolikrát můžu n rozpůlit, než zbude 1“.</p>`,
+          w: ["papir"], cast: ["l4", "s-puleni", "Logaritmus bez vzorce v části 4"] },
+        { id: "Z1", tag: "zámek 1", tit: "Kolikrát, ne jak dlouho", obr: () => W2.O.jizdenky(),
+          hra: "Revizor porovnával každou jízdenku s tou předchozí a hledal kopie.",
+          vyklad: `<p>Rychlost programu neměříme stopkami, ale <b>počtem kroků</b> v závislosti na <b>velikosti vstupu n</b> (input size). Tady je n počet jízdenek. Řádek s porovnáním proběhne pro každou jízdenku kromě první, tedy <b>n − 1</b>krát. Pro 50 jízdenek 49 porovnání, pro 7 000 jízdenek 6 999.</p><p>Kdyby revizor porovnával každou jízdenku s každou, bylo by to pro 7 000 jízdenek skoro 24,5 milionu porovnání. Oba programy jsou správné. Jeden je ale víc než tisíckrát pomalejší a s dalšími cestujícími se rozdíl ještě zvětšuje.</p>`,
+          w: ["vlak"], cast: ["l1", "s-zavod", "Závod algoritmů v části 1"] },
+        { id: "Z2", tag: "zámek 2", tit: "Přímá úměra s přívažkem", obr: () => W2.O.razitka(),
+          hra: "Razítkovač a třídička pošty: tabulka kroků pro 10, 20 a 40 zásilek ležela na přímce.",
+          vyklad: `<p>Když body z tabulky leží na přímce, roste práce <b>lineárně</b>: každá zásilka navíc stojí stejný počet kroků (sklon). Přímka ale nemusí začínat v nule: <b>přívažek</b> je práce, která se udělá jednou, ať je zásilek kolik chce (spuštění, příprava). Vzorec má tvar <b>a · n + b</b>.</p><p>Příklad s jinými čísly: 2n + 9 dá pro 10 zásilek 29 kroků, pro 20 zásilek 49. Pro milion zásilek 2 000 009: přívažek 9 už nikoho nezajímá. Dvojnásobek zásilek dá skoro přesně dvojnásobek kroků. Proto se lineárnímu růstu říká O(n).</p>`,
+          w: ["razitka", "tabulka"], cast: ["l2", "s-model", "Co je jeden krok, část 2"] },
+        { id: "Z3", tag: "zámek 3", tit: "Každý s každým", obr: () => W2.O.oslava(),
+          hra: "Přípitky na večírku a porovnání každé skladby v playlistu s každou.",
+          vyklad: `<p>Když se má každý setkat s každým, první si přiťukne s n − 1 lidmi, druhý s n − 2 dalšími, … poslední už s nikým novým. Součet 1 + 2 + … + (n − 1) je <b>n · (n − 1) / 2</b>. Gaussův trik: napiš řadu dvakrát pod sebe obráceně, každý sloupec dá n a sloupců je n − 1; vyděl dvěma.</p><p>Pro 10 lidí 45 přípitků, pro 100 lidí 4 950. Desetkrát víc lidí, stokrát víc přípitků. To je kvadratický růst, <b>O(n²)</b>: konstanta ½ a menší člen se zahodí.</p>`,
+          w: ["vecirek", "zavod"], cast: ["l2", "s-trojuhelnik", "Trojúhelník a Gaussův trik v části 2"] },
+        { id: "Z4", tag: "zámek 4", tit: "Líný detektiv", obr: () => W2.O.registr(),
+          hra: "Úředník hledal v seřazeném registru půlením: pokaždé zahodil polovinu.",
+          vyklad: `<p><b>Binární vyhledávání (binary search)</b> funguje jen na <b>seřazených</b> datech: podíváš se doprostřed, a podle toho, jestli hledaný záznam leží vlevo nebo vpravo, zahodíš polovinu. Kolik otázek stačí? Tolik, kolikrát jde n půlit, než zbude jeden záznam. To je <b>log₂ n</b>, zaokrouhleno nahoru.</p><p>Nejjednodušší způsob, jak to spočítat bez kalkulačky: najdi první mocninu dvojky, která je aspoň n. Pro 1 000 záznamů je to 2¹⁰ = 1 024, tedy 10 otázek. Pro milion 2²⁰, tedy 20 otázek. Pro miliardu 30. Tisíckrát víc dat znamená jen o 10 otázek víc. Logaritmus roste směšně pomalu.</p>`,
+          w: ["seznam"], cast: ["l4", "s-puleni", "Logaritmus bez vzorce v části 4"] },
+        { id: "Z5", tag: "zámek 5", tit: "Štěstí není záruka", obr: () => W2.O.kniha(),
+          hra: "Vrátný hledal jméno v knize návštěv nejdřív po řádcích, pak v seřazené knize půlením.",
+          vyklad: `<p><b>Lineární vyhledávání (linear search)</b> čte řádek po řádku. <b>Nejlepší případ</b> (best case): jméno je na prvním řádku, jeden pohled. <b>Nejhorší případ</b> (worst case): jméno je na posledním řádku nebo tam není, n pohledů. Složitost se udává pro nejhorší případ, protože je to <b>záruka</b>: horší to být nemůže.</p><p>V seřazené knize stačí půlení: pro 100 000 řádků nejvýš 17 pohledů místo 100 000. Cenou je, že kniha musí být seřazená. Řazení se vyplatí, když se v knize hledá často.</p>`,
+          w: ["bob"], cast: ["l5", "s-pole", "Lineární a binární vyhledávání v části 5"] },
+        { id: "Z6", tag: "zámek 6", tit: "Zámek, který se zdvojnásobuje", obr: () => W2.O.prepinace(),
+          hra: "Trezor s přepínači a lupič, který zkouší miliardu kombinací za sekundu.",
+          vyklad: `<p>Každý přepínač má dvě polohy, takže k přepínačů dá <b>2ᵏ</b> kombinací. Každý přepínač navíc zdvojnásobí práci. To je <b>exponenciální růst, O(2ⁿ)</b>, nejhorší třída, kterou ve hrách potkáte.</p><p>Pomůcka: 2¹⁰ ≈ tisíc, 2²⁰ ≈ milion, 2³⁰ ≈ miliarda. Při miliardě pokusů za sekundu: 30 přepínačů asi sekunda, 35 přepínačů přes půl minuty, 70 přepínačů přes 37 tisíc let. Rychlejší stroj pomůže jen o pár přepínačů: tisíckrát rychlejší počítač zvládne v tomtéž čase jen o 10 přepínačů víc.</p>`,
+          w: ["tabulka"], cast: ["l4", "s-galerie", "Galerie tříd v části 4"] },
+        { id: "Z7", tag: "zámek 7", tit: "Umění ignorovat detaily", obr: () => W2.O.vzorec(),
+          hra: "Kuchařka se vzorcem 2n² + 2n + 5: který člen převládne pro velká n.",
+          vyklad: `<p><b>Zápis O (Big O notation)</b> říká, jak rychle roste práce, a záměrně zamlčí detaily. Dvě pravidla: <b>1)</b> nech jen nejrychleji rostoucí člen, <b>2)</b> zahoď násobící konstantu. Z 2n² + 2n + 5 zbude n², tedy O(n²).</p><p>Smíme to, protože pro velká n tvoří ostatní členy zanedbatelný zlomek: pro n = 1 000 je 2n² = 2 000 000, ale 2n + 5 jen 2 005. Exponent se ale nikdy nezahazuje: n² a n³ jsou úplně jiné třídy. Pořadí tříd: O(1) &lt; O(log n) &lt; O(n) &lt; O(n log n) &lt; O(n²) &lt; O(n³) &lt; O(2ⁿ).</p>`,
+          w: ["kucharka"], cast: ["l3", "s-vyklad", "Zápis O a dvě pravidla v části 3"] },
+        { id: "Z8", tag: "finále", tit: "Tam hned, zpátky nikdy", obr: () => W2.O.cislice(),
+          hra: "RSA-129: vynásobit dvě prvočísla je hračka, najít je ze součinu ne.",
+          vyklad: `<p>Ověřit, že p · q = N, zvládne počítač za zlomek sekundy. Najít p a q jen ze znalosti N zkoušením dělitelů znamená zkusit čísla až do odmocniny z N. Pro číslo se 129 číslicemi je odmocnina asi 10⁶⁴ a to by i miliarda pokusů za sekundu trvala nepředstavitelně déle, než existuje vesmír.</p><p>Odhad 40 biliard let z roku 1977 nevyvrátil rychlejší počítač, ale <b>lepší algoritmus</b> (kvadratické síto) a asi 600 dobrovolníků. Na téhle nesouměrnosti „ověřit snadno, najít těžko“ stojí šifrování, kterým dnes chráníš heslo i platby.</p>`,
+          w: ["overit"], cast: ["l1", "s-hardware", "Rychlejší počítač nepomůže, část 1"] }
+      ],
+      pojmy: [["časová složitost", "time complexity", "jak roste počet kroků s velikostí vstupu"], ["velikost vstupu n", "input size", "co program zpracovává: počet jízdenek, záznamů, karet"],
+        ["krok", "elementary operation", "přiřazení, porovnání, aritmetika: počítá se jako 1"], ["zápis O", "Big O notation", "tempo růstu bez konstant a menších členů"],
+        ["logaritmus log₂ n", "logarithm", "kolikrát jde n půlit, než zbude 1"], ["nejhorší případ", "worst case", "nejvíc práce, jakou může vstup velikosti n stát; je to záruka"],
+        ["nejlepší případ", "best case", "nejméně práce; samo o sobě nic nezaručuje"], ["lineární / binární vyhledávání", "linear / binary search", "po jednom O(n) / půlením O(log n), jen na seřazených datech"],
+        ["exponenciální růst", "exponential growth", "každý prvek navíc práci zdvojnásobí, O(2ⁿ)"]],
+      obrazek: () => W2.O.pravidla() /*/OBSAH1*/
+    },
+    2: {
+      spis: "Spis 63 000", hra: "Šest minut načítání", titul: "Složitost <em>z kódu</em>",
+      podtitul: "Jak určit složitost kódu, který vidíš poprvé: cykly v sobě a za sebou, pevné cykly, skryté cykly a cykly, které skáčou. Postup v sedmi krocích a dvanáct ukázek.",
+      casti: [["l8a", "Analyzuj kód sám", "postup v sedmi krocích, analyzátor dvanácti ukázek, cvičení", 60]],
+      zamky: [], pojmy: [], obrazek: () => ""
+    },
+    3: {
+      spis: "Spis 2002", hra: "Kartotéka archiváře Půlky", titul: "Řazení, paměť a <em>rekurze</em>",
+      podtitul: "Proč milion karet seřadíš za sekundy, jen když víš jak. Zasouvání a slévání, nejlepší a nejhorší případ, paměťová složitost, slovník a rekurze s pamětí. Na konci celá maturitní otázka nanečisto.",
+      casti: [["l6", "Řazení", "bubble sort, zasouvání, slévání po patrech, O(n²) proti O(n log n)", 50],
+        ["l7", "Případy, paměť a hranice", "nejlepší a nejhorší případ, paměťová složitost, čas za paměť, obchodní cestující", 50],
+        ["l9", "Seznam, množina, slovník", "přihrádky podle otisku, proč je in ve slovníku O(1)", 45],
+        ["l10", "Rekurze a paměť", "strom volání, zásobník, memoizace (nová lekce)", 50],
+        ["l8b", "Maturitní finále", "velký test ze všech lekcí, simulace zkoušení, osnova odpovědi", 60]],
+      zamky: [], pojmy: [], obrazek: () => ""
+    }
+  };
+
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const procenta = n => { try { const v = JSON.parse(localStorage.getItem("slozitost.l" + n + ".procenta")); return typeof v === "number" ? v : null; } catch (e) { return null; } };
+  const bezPopisu = h => h.replace(/<figcaption[\s\S]*?<\/figcaption>/g, "");
+  const wHtml = w => typeof w === "string" ? W2.w(w) : W2.w(w[0], w[1]);
+
+  function kapitola(n) {
+    const K = KAP[n];
+    const casti = K.casti.map(([k, nazev, co, min], i) => { const p = procenta(L[k][1]);
+      return `<li class="krok8 ${p == null ? "" : p >= 100 ? "st3" : "st1"}"><span class="c8">${n}.${i + 1}</span><div><b>${nazev}</b><small>${co} · asi ${min} minut</small>${p != null ? `<span class="stav8">cvičení ${p} %</span>` : ""}</div><a class="tl hl" href="${L[k][0]}">Číst</a></li>`; }).join("");
+    const zamky = K.zamky.map(z => `<details class="uc-zamek" id="${z.id}"><summary><span class="spis">${K.spis} · ${z.tag}</span><b>${z.tit}</b></summary>
+      <div><p class="uc-hra">🎮 <b>Ve hře:</b> ${z.hra}</p>${bezPopisu(z.obr())}<h4>Co za tím je</h4>${z.vyklad}${z.w.map(wHtml).join("")}<p>${ref(z.cast[0], z.cast[1], z.cast[2])}</p></div></details>`).join("");
+    const pojmy = K.pojmy.map(p => `<tr><td><b>${p[0]}</b></td><td><i>${p[1]}</i></td><td>${p[2]}</td></tr>`).join("");
+    const opak = K.opakuj ? `<div class="card"><h3>Zopakuj si z lekce po hře 1</h3><ul>${K.opakuj.map(o => `<li>${ref(o[0], o[1], o[2])}</li>`).join("")}</ul></div>` : "";
+    document.getElementById("kap").innerHTML = `
+      <div class="kicker"><span class="cislo2">${n}</span>Lekce po hře ${n}<span class="cara"></span>${K.spis} · ${K.hra}</div>
+      <h1 class="titul">${K.titul}</h1><p class="podtitul">${K.podtitul}</p>
+      <div class="card"><h3>Jak s lekcí pracovat</h3><p>Hru máš za sebou. Teď si látku projdi pořádně a v klidu. <b>Nejdřív</b> si rozbal zámky níž: u každého je, co se ve hře stalo, proč to tak vyšlo, obrázek a ukázka na vyzkoušení. <b>Pak</b> čti části popořadě. Každá má rozcvičku, simulace, výklad, příklady krok za krokem, cvičení s nápovědami a domácí úkol. Postup se ukládá v prohlížeči.</p>
+        <ol class="rada8">${casti}</ol></div>
+      <h2 class="uc-h2">Co jste ve hře zažili</h2><p class="lim">Rozbal zámek, který si chceš připomenout. Čísla v příkladech jsou jiná než ve hře.</p>${zamky}
+      ${opak}
+      <div class="card"><h3>Slovníček pojmů</h3><div class="scroll"><table class="stopa uc-pojmy"><thead><tr><th>pojem</th><th>anglicky</th><th>co to znamená</th></tr></thead><tbody>${pojmy}</tbody></table></div></div>
+      <div class="card"><h3>Celá lekce na jednom obrázku</h3>${bezPopisu(K.obrazek())}</div>
+      <div class="uc-nav2">${n > 1 ? `<a class="tl" href="lekce_po_hre_${n - 1}.html">← Lekce po hře ${n - 1}</a>` : ""}<a class="tl" href="index.html">Učebnice</a><a class="tl" href="tahak.html">Tahák</a>${n < DOST ? `<a class="tl hl" href="lekce_po_hre_${n + 1}.html">Lekce po hře ${n + 1} →</a>` : ""}</div>`;
+    document.title = `Lekce po hře ${n} · ${K.spis}`;
+    const otevri = () => { const d = location.hash && document.getElementById(location.hash.slice(1)); if (d && d.tagName === "DETAILS") { d.open = true; d.scrollIntoView(); } };
+    otevri(); window.addEventListener("hashchange", otevri);
+  }
+
+  function rozcestnik() {
+    document.getElementById("kap").innerHTML = `
+      <div class="kicker"><span class="cislo2">17</span>Učebnice<span class="cara"></span>Maturitní otázka 17</div>
+      <h1 class="titul">Složitost <em>algoritmů</em></h1>
+      <p class="podtitul">Učebnice pro samostudium ve třech lekcích. Každou dostaneš po jedné únikové hře: vysvětlí do hloubky všechno, co jste ve hře potřebovali, s obrázky, simulacemi a cvičeními.</p>
+      <ol class="rada8">${[1, 2, 3].map(n => { const K = KAP[n];
+        return `<li class="krok8"><span class="c8">${n}</span><div><b>Lekce po hře ${n}: ${K.titul.replace(/<[^>]+>/g, "")}</b><small>po hře ${K.spis} · ${K.casti.length} ${K.casti.length === 1 ? "část" : K.casti.length < 5 ? "části" : "částí"}</small><p>${K.podtitul}</p></div>${n <= DOST ? `<a class="tl hl" href="lekce_po_hre_${n}.html">Otevřít</a>` : `<span class="stav8">dostaneš po hře ${n}</span>`}</li>`; }).join("")}</ol>
+      <div class="card"><h3>Tahák</h3><p>Všechno podstatné na jedné straně A4: tabulka tříd s příklady, pravidla zjednodušování, přehled algoritmů a postup analýzy kódu. <a href="tahak.html">Otevřít tahák →</a></p></div>
+      <div class="card"><h3>Odkud učebnice je</h3><p class="lim">Části lekcí vycházejí z interaktivního kurzu Složitost algoritmů (lekce 1–9). Jsou rozdělené podle her, doplněné o rámečky „Ve hře“ a obrázky z her; lekce o rekurzi je nová. Původní kurz zůstává beze změny u vyučujícího.</p></div>`;
+  }
+  return { kapitola, rozcestnik };
+})();
+
+try { const m = localStorage.getItem("krok-motiv"); if (m) document.documentElement.dataset.theme = m; } catch (e) {}
+document.getElementById("motiv").addEventListener("click", () => { const k = document.documentElement, d = k.dataset.theme !== "light"; k.dataset.theme = d ? "light" : "dark"; try { localStorage.setItem("krok-motiv", k.dataset.theme); } catch (e) {} });
+UC.kapitola(1); W2.start();
+</script>
+</body>
+</html>

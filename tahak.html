@@ -1,0 +1,2015 @@
+<!--VYSTUP: tahak.html-->
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tahák – Složitost algoritmů</title>
+<style>
+/* ============================================================
+   SLOŽITOST ALGORITMŮ — vizuální jádro
+   Designový princip: technická dokumentace, ne prezentace.
+   Vlasové linky místo stínů, monospace pro popisky a čísla,
+   úzký sloupec textu, jediná akcentní barva.
+
+   Barevné režimy: třída na <body>
+   .motiv-svetly | .motiv-tmavy | .motiv-projektor
+   Prezentační režim: třída .prezentace
+   ============================================================ */
+
+/* ---------- 1. TOKENY ---------- */
+:root,
+body.motiv-svetly {
+  --pozadi:      #f7f8fa;
+  --plocha:      #ffffff;
+  --plocha-2:    #f2f4f7;
+  --plocha-3:    #eceff3;
+  --text:        #14161c;
+  --text-2:      #444b59;
+  --text-3:      #5d6474;
+  --linka:       #e5e8ee;
+  --linka-2:     #ccd2dd;
+  --akcent:      #2f4fd0;
+  --akcent-2:    #1d3a9e;
+  --akcent-jemny:#eef1fd;
+  --ok:          #0f7a4a;
+  --ok-jemny:    #eaf6ef;
+  --chyba:       #b4243e;
+  --chyba-jemny: #fdeef1;
+  --pozor:       #9a5a06;
+  --pozor-jemny: #fdf4e7;
+  --matur:       #6b34b8;
+  --matur-jemny: #f4eefc;
+
+
+  /* --- barvy komponent: jasné, bez přechodů, každá s vlastním jemným pozadím --- */
+  --c-indigo:   #3640c8;  --c-indigo-bg:   #ebedfc;
+  --c-modra:    #0a66bb;  --c-modra-bg:    #e6f1fc;
+  --c-tyrkys:   #067076;  --c-tyrkys-bg:   #e0f3f4;
+  --c-zelena:   #14713f;  --c-zelena-bg:   #e5f4ea;
+  --c-jantar:   #9a5f00;  --c-jantar-bg:   #fdf2dd;
+  --c-cervena:  #bd2340;  --c-cervena-bg:  #fdeaee;
+  --c-fialova:  #6f2fc0;  --c-fialova-bg:  #f2ebfd;
+  --c-ruzova:   #ab2273;  --c-ruzova-bg:   #fce9f3;
+  --c-sediva:   #4c566b;  --c-sediva-bg:   #eef0f4;
+
+  --kod-plocha:  #f6f8fb;
+  --kod-text:    #1b1f2a;
+  --kod-kw:      #a02272;
+  --kod-fn:      #1a5fb4;
+  --kod-num:     #9a5a06;
+  --kod-str:     #0f7a4a;
+  --kod-cmt:     #646b7c;
+  --kod-akt:     #fff4cc;
+  --kod-akt-ram: #e8c76a;
+
+  --r:      14px;
+  --r-2:    10px;
+  --r-3:    7px;
+  --fs:     16.5px;
+  --sloupec: 880px;
+  --cara:   2px;          /* tloušťka čar v grafech */
+  --ram:    1px;          /* tloušťka linek */
+  --pismo:  ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono:   ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+body.motiv-tmavy {
+  --pozadi:      #0a0c11;
+  --plocha:      #111419;
+  --plocha-2:    #171b22;
+  --plocha-3:    #1d222b;
+  --text:        #e9ebf0;
+  --text-2:      #b0b6c3;
+  --text-3:      #828a99;
+  --linka:       #222732;
+  --linka-2:     #333a48;
+  --akcent:      #8098ff;
+  --akcent-2:    #a5b5ff;
+  --akcent-jemny:#151a2c;
+  --ok:          #4ec98a;
+  --ok-jemny:    #0f2419;
+  --chyba:       #ff8095;
+  --chyba-jemny: #2a121a;
+  --pozor:       #e3a857;
+  --pozor-jemny: #2a2011;
+  --matur:       #c4a5f5;
+  --matur-jemny: #1e1830;
+
+
+  --c-indigo:   #96a0ff;  --c-indigo-bg:   #191d36;
+  --c-modra:    #5cb4f7;  --c-modra-bg:    #0d2335;
+  --c-tyrkys:   #40cbd4;  --c-tyrkys-bg:   #0a272a;
+  --c-zelena:   #5ad195;  --c-zelena-bg:   #0e271a;
+  --c-jantar:   #efb050;  --c-jantar-bg:   #2c2009;
+  --c-cervena:  #ff8296;  --c-cervena-bg:  #301218;
+  --c-fialova:  #c6a2ff;  --c-fialova-bg:  #231636;
+  --c-ruzova:   #f489c4;  --c-ruzova-bg:   #2f1327;
+  --c-sediva:   #9aa4b8;  --c-sediva-bg:   #191d25;
+
+  --kod-plocha:  #0d1016;
+  --kod-text:    #dfe3ec;
+  --kod-kw:      #ff9ad2;
+  --kod-fn:      #79c0ff;
+  --kod-num:     #ffc46b;
+  --kod-str:     #8ee59b;
+  --kod-cmt:     #8b93a6;
+  --kod-akt:     #2a2410;
+  --kod-akt-ram: #6d5c22;
+}
+
+body.motiv-projektor {
+  --pozadi:      #ffffff;
+  --plocha:      #ffffff;
+  --plocha-2:    #ffffff;
+  --plocha-3:    #ffffff;
+  --text:        #000000;
+  --text-2:      #000000;
+  --text-3:      #1a1a1a;
+  --linka:       #000000;
+  --linka-2:     #000000;
+  --akcent:      #0000c8;
+  --akcent-2:    #000090;
+  --akcent-jemny:#ffffff;
+  --ok:          #006400;
+  --ok-jemny:    #ffffff;
+  --chyba:       #b00000;
+  --chyba-jemny: #ffffff;
+  --pozor:       #8a4000;
+  --pozor-jemny: #ffffff;
+  --matur:       #5000a0;
+  --matur-jemny: #ffffff;
+
+
+  --c-indigo:   #0000c8;  --c-indigo-bg:   #ffffff;
+  --c-modra:    #00478f;  --c-modra-bg:    #ffffff;
+  --c-tyrkys:   #005a60;  --c-tyrkys-bg:   #ffffff;
+  --c-zelena:   #00591f;  --c-zelena-bg:   #ffffff;
+  --c-jantar:   #8a4300;  --c-jantar-bg:   #ffffff;
+  --c-cervena:  #a80018;  --c-cervena-bg:  #ffffff;
+  --c-fialova:  #4b00a0;  --c-fialova-bg:  #ffffff;
+  --c-ruzova:   #8c0057;  --c-ruzova-bg:   #ffffff;
+  --c-sediva:   #000000;  --c-sediva-bg:   #ffffff;
+
+  --kod-plocha:  #ffffff;
+  --kod-text:    #000000;
+  --kod-kw:      #a00080;
+  --kod-fn:      #0040a0;
+  --kod-num:     #8a4000;
+  --kod-str:     #006400;
+  --kod-cmt:     #404040;
+  --kod-akt:     #ffe680;
+  --kod-akt-ram: #000000;
+
+  --r: 4px; --r-2: 3px; --r-3: 2px;
+  --fs: 23px;
+  --sloupec: 1400px;
+  --cara: 6px;
+  --ram: 2.5px;
+}
+
+/* ---------- 2. ZÁKLAD ---------- */
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--pismo);
+  font-size: var(--fs);
+  line-height: 1.7;
+  color: var(--text);
+  background: var(--pozadi);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "kern" 1;
+}
+body.motiv-projektor { line-height: 1.5; }
+
+h1, h2, h3, h4 { color: var(--text); font-weight: 680; line-height: 1.22; letter-spacing: -.022em; margin: 0 0 .5em; }
+h2 { font-size: 1.62rem; }
+h3 { font-size: 1.16rem; margin-top: 2em; letter-spacing: -.015em; }
+h4 { font-size: 1rem; margin-top: 1.6em; letter-spacing: -.01em; }
+p  { margin: 0 0 1.05em; }
+ul, ol { margin: 0 0 1.15em; padding-left: 1.35em; }
+li { margin-bottom: .4em; }
+li::marker { color: var(--text-3); }
+strong, b { font-weight: 660; color: var(--text); }
+i, em { font-style: italic; }
+a { color: var(--akcent); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--akcent) 35%, transparent); }
+a:hover { border-bottom-color: var(--akcent); }
+
+code { font-family: var(--mono); font-size: .88em; background: var(--plocha-2);
+  border: var(--ram) solid var(--linka); padding: .08em .38em; border-radius: var(--r-3); color: var(--text); }
+.kod code { border: none; background: none; padding: 0; }
+
+::selection { background: var(--akcent); color: #fff; }
+
+/* ---------- 3. ROZVRŽENÍ ---------- */
+.obal { max-width: var(--sloupec); margin: 0 auto; padding: 0 26px 140px; }
+
+/* Široké prvky prolomí sloupec textu (editorial layout) */
+@media (min-width: 1180px) {
+  body:not(.motiv-projektor) .sim,
+  body:not(.motiv-projektor) .prolom { margin-left: -130px; margin-right: -130px; }
+}
+
+/* ---------- 4. HORNÍ LIŠTA ---------- */
+.listva {
+  position: sticky; top: 0; z-index: 60;
+  background: color-mix(in srgb, var(--pozadi) 88%, transparent);
+  backdrop-filter: saturate(180%) blur(12px);
+  border-bottom: var(--ram) solid var(--linka);
+}
+body.motiv-projektor .listva { background: #fff; }
+.listva-obsah {
+  position: relative; max-width: var(--sloupec); margin: 0 auto;
+  padding: 10px 26px; display: flex; align-items: center; gap: 14px;
+}
+.listva-nazev {
+  font-family: var(--mono); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--text-3); white-space: nowrap;
+}
+/* ukazatel postupu = spodní linka lišty */
+.listva .pruh {
+  position: absolute; left: 0; right: 0; bottom: calc(-1 * var(--ram)); height: var(--ram);
+  background: transparent; flex: 0; min-width: 0; pointer-events: none;
+}
+.listva .pruh i { display: block; height: 100%; width: 0%; background: var(--akcent); transition: width .45s cubic-bezier(.2,.7,.3,1); }
+body.motiv-projektor .listva .pruh { height: 5px; bottom: -5px; }
+#postup-popis { font-family: var(--mono); font-size: .74rem; color: var(--text-3); margin-left: auto; white-space: nowrap; }
+.listva-tlacitka { display: flex; gap: 7px; }
+
+/* ---------- 5. ZÁHLAVÍ LEKCE ---------- */
+.hlavicka {
+  background: var(--plocha);
+  border-bottom: var(--ram) solid var(--linka);
+  padding: 72px 26px 52px;
+  margin-bottom: 14px;
+}
+.hlavicka-obsah { max-width: var(--sloupec); margin: 0 auto; }
+.hlavicka-obsah::before {
+  content: ""; display: block; width: 38px; height: 3px;
+  background: var(--akcent); margin-bottom: 22px; border-radius: 2px;
+}
+.odznak {
+  display: block; font-family: var(--mono); font-size: .74rem; font-weight: 500;
+  letter-spacing: .16em; text-transform: uppercase; color: var(--text-3); margin-bottom: 16px;
+}
+.hlavicka h1 {
+  font-size: clamp(2rem, 4.6vw, 3.15rem); font-weight: 720; letter-spacing: -.035em;
+  margin: 0 0 .42em; max-width: 18ch;
+}
+body.motiv-projektor .hlavicka h1 { max-width: none; }
+.hlavicka .podtitul { font-size: 1.1rem; color: var(--text-2); max-width: 62ch; margin: 0; line-height: 1.6; }
+/* učitelská varianta */
+.hlavicka.ucitel .hlavicka-obsah::before { background: var(--ok); }
+.hlavicka.ucitel .odznak { color: var(--ok); }
+
+/* ---------- 6. SEKCE ---------- */
+.sekce { margin: 0 0 12px; padding-top: 30px; scroll-margin-top: 70px; }
+.nadpis-sekce { border-top: var(--ram) solid var(--linka); padding-top: 22px; margin: 46px 0 26px; }
+.sekce:first-of-type .nadpis-sekce { border-top: none; padding-top: 0; margin-top: 20px; }
+.nadpis-sekce .cislo {
+  display: inline-grid; place-items: center; min-width: 1.9em; height: 1.9em;
+  font-family: var(--mono); font-size: .72rem; font-weight: 600; letter-spacing: .02em;
+  color: var(--akcent); border: var(--ram) solid color-mix(in srgb, var(--akcent) 32%, transparent);
+  background: var(--akcent-jemny); border-radius: var(--r-3); margin-bottom: 12px; padding: 0 .45em;
+}
+body.motiv-projektor .nadpis-sekce .cislo { border-color: var(--akcent); }
+.nadpis-sekce h2 { margin: 0; font-size: clamp(1.42rem, 2.6vw, 1.85rem); }
+
+/* ---------- 7. KARTY ---------- */
+.karta {
+  background: var(--plocha); border: var(--ram) solid var(--linka);
+  border-radius: var(--r); padding: 30px 34px; margin-bottom: 20px;
+}
+.karta.tesna { padding: 20px 24px; }
+.karta > :first-child { margin-top: 0; }
+.karta > :last-child { margin-bottom: 0; }
+
+/* ---------- 8. RÁMEČKY (vysvětlivky) ---------- */
+.ramecek {
+  position: relative; margin: 26px 0; padding: 18px 22px 18px 24px;
+  border: var(--ram) solid var(--linka); border-left: 3px solid var(--akcent);
+  border-radius: var(--r-2); background: var(--plocha-2);
+}
+.ramecek > :last-child { margin-bottom: 0; }
+.ramecek .stitek {
+  display: block; font-family: var(--mono); font-size: .7rem; font-weight: 600;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--akcent); margin-bottom: .55em;
+}
+.ramecek.klic   { border-left-color: var(--akcent); background: var(--akcent-jemny); }
+.ramecek.klic .stitek { color: var(--akcent); }
+.ramecek.omyl   { border-left-color: var(--chyba); background: var(--chyba-jemny); }
+.ramecek.omyl .stitek { color: var(--chyba); }
+.ramecek.maturita { border-left-color: var(--matur); background: var(--matur-jemny); }
+.ramecek.maturita .stitek { color: var(--matur); }
+.ramecek.krok   { border-left-color: var(--text-3); background: var(--plocha-2); }
+.ramecek.krok .stitek { color: var(--text-2); }
+.ramecek.vtip   { border-left-color: var(--pozor); background: var(--pozor-jemny); }
+.ramecek.vtip .stitek { color: var(--pozor); }
+body.motiv-projektor .ramecek { border-width: var(--ram); border-left-width: 8px; }
+
+details.zvidavi {
+  border: var(--ram) solid var(--linka); border-radius: var(--r-2);
+  padding: 14px 20px; margin: 24px 0; background: var(--plocha);
+}
+details.zvidavi > summary {
+  cursor: pointer; font-weight: 620; color: var(--akcent); list-style: none;
+  font-size: .95em; display: flex; align-items: center; gap: 9px;
+}
+details.zvidavi > summary::-webkit-details-marker { display: none; }
+details.zvidavi > summary::before {
+  content: "+"; font-family: var(--mono); font-weight: 700; font-size: 1.05em;
+  width: 1.3em; height: 1.3em; display: grid; place-items: center;
+  border: var(--ram) solid currentColor; border-radius: var(--r-3); flex: 0 0 auto;
+}
+details.zvidavi[open] > summary::before { content: "−"; }
+details.zvidavi[open] > summary { margin-bottom: 14px; padding-bottom: 12px; border-bottom: var(--ram) solid var(--linka); }
+
+/* ---------- 9. TLAČÍTKA A VSTUPY ---------- */
+.tl {
+  font: inherit; font-size: .92rem; font-weight: 560; cursor: pointer;
+  border: var(--ram) solid var(--linka-2); background: var(--plocha); color: var(--text);
+  padding: 8px 15px; border-radius: var(--r-3);
+  display: inline-flex; align-items: center; gap: 7px; line-height: 1.35;
+  transition: border-color .13s, background .13s, color .13s;
+  text-decoration: none;
+}
+.tl:hover { border-color: var(--akcent); color: var(--akcent); background: var(--akcent-jemny); }
+.tl:focus-visible { outline: 2px solid var(--akcent); outline-offset: 2px; }
+.tl.hlavni { background: var(--akcent); border-color: var(--akcent); color: #fff; }
+.tl.hlavni:hover { background: var(--akcent-2); border-color: var(--akcent-2); color: #fff; }
+.tl.mini { padding: 5px 10px; font-size: .8rem; }
+.tl[disabled] { opacity: .4; cursor: not-allowed; }
+.tl svg { width: 1em; height: 1em; flex: 0 0 auto; }
+body.motiv-projektor .tl { padding: 13px 20px; font-weight: 650; border-width: var(--ram); }
+body.motiv-projektor .tl.mini { padding: 9px 14px; }
+
+input[type=number], input[type=text], textarea, select {
+  font: inherit; font-size: .95rem; color: var(--text); background: var(--plocha);
+  border: var(--ram) solid var(--linka-2); border-radius: var(--r-3); padding: 8px 11px;
+}
+input[type=number], .promenne input { font-family: var(--mono); }
+input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--akcent); outline-offset: 1px; border-color: var(--akcent); }
+textarea { width: 100%; min-height: 96px; resize: vertical; line-height: 1.6; }
+label { font-size: .92rem; }
+
+input[type=range] { -webkit-appearance: none; appearance: none; height: 22px; background: transparent; cursor: pointer; }
+input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 99px; background: var(--linka-2); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -7px;
+  border-radius: 50%; background: var(--akcent); border: 2px solid var(--plocha); }
+input[type=range]::-moz-range-track { height: 4px; border-radius: 99px; background: var(--linka-2); }
+input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border: 2px solid var(--plocha); border-radius: 50%; background: var(--akcent); }
+body.motiv-projektor input[type=range]::-webkit-slider-runnable-track { height: 10px; background: #000; }
+body.motiv-projektor input[type=range]::-webkit-slider-thumb { width: 30px; height: 30px; margin-top: -10px; background: var(--akcent); border-width: 3px; }
+body.motiv-projektor input, body.motiv-projektor select, body.motiv-projektor textarea { padding: 11px 13px; }
+
+/* ---------- 10. SIMULACE ---------- */
+.sim {
+  border: var(--ram) solid var(--linka); border-radius: var(--r);
+  background: var(--plocha); margin: 30px 0; overflow: hidden;
+}
+.sim-hlava {
+  padding: 13px 22px; border-bottom: var(--ram) solid var(--linka); background: var(--plocha-2);
+  display: flex; align-items: center; gap: 10px;
+}
+.sim-hlava::before {
+  content: ""; width: 7px; height: 7px; border-radius: 2px; background: var(--akcent); flex: 0 0 auto;
+}
+.sim-hlava h3 {
+  margin: 0; font-family: var(--mono); font-size: .76rem; font-weight: 600;
+  letter-spacing: .13em; text-transform: uppercase; color: var(--text-2);
+}
+.sim-navod { display: grid; grid-template-columns: 1fr 1fr; border-bottom: var(--ram) solid var(--linka); }
+.sim-navod > div { padding: 16px 22px; font-size: .93rem; color: var(--text-2); line-height: 1.6; }
+.sim-navod > div:first-child { border-right: var(--ram) solid var(--linka); }
+.sim-navod > div > b:first-child {
+  display: block; font-family: var(--mono); font-size: .68rem; font-weight: 600;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--akcent); margin-bottom: 5px;
+}
+.sim-telo { padding: 24px 22px; }
+.sim-ovladani {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 9px;
+  padding: 14px 22px; border-top: var(--ram) solid var(--linka); background: var(--plocha-2);
+}
+.sim-ovladani label { font-family: var(--mono); font-size: .72rem; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--text-3); }
+
+/* počítadla */
+.citace { display: flex; flex-wrap: wrap; border: var(--ram) solid var(--linka);
+  border-radius: var(--r-2); overflow: hidden; margin: 18px 0; background: var(--plocha); }
+.citac { flex: 1 1 140px; padding: 13px 18px; border-right: var(--ram) solid var(--linka); }
+.citac:last-child { border-right: none; }
+.citac .popis { font-family: var(--mono); font-size: .66rem; font-weight: 600; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--text-3); margin-bottom: 3px; }
+.citac .hodnota { font-family: var(--mono); font-size: 1.75rem; font-weight: 600;
+  letter-spacing: -.03em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+body.motiv-projektor .citac .hodnota { font-size: 2.1rem; }
+
+/* ---------- 11. KÓD ---------- */
+.kod {
+  background: var(--kod-plocha); color: var(--kod-text);
+  border: var(--ram) solid var(--linka); border-radius: var(--r-2);
+  margin: 20px 0; overflow: auto; font-family: var(--mono); font-size: .875rem; line-height: 1.72;
+}
+.kod-hlava {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 14px; border-bottom: var(--ram) solid var(--linka);
+  font-family: var(--mono); font-size: .68rem; font-weight: 600; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--text-3); background: var(--plocha-2);
+}
+.kod table { border-collapse: collapse; width: 100%; }
+.kod td { padding: 0; vertical-align: top; border: none; }
+.kod tr:first-child td { padding-top: 10px; }
+.kod tr:last-child td { padding-bottom: 10px; }
+.kod td.c { width: 3.1em; text-align: right; padding: 0 14px 0 12px; color: var(--text-3);
+  user-select: none; font-variant-numeric: tabular-nums; }
+.kod td.t { padding: 0 18px 0 0; white-space: pre; }
+.kod tr.akt td { background: var(--kod-akt); }
+.kod tr.akt td.c { box-shadow: inset 2px 0 0 var(--kod-akt-ram); font-weight: 700; color: var(--text); }
+.kod .kw  { color: var(--kod-kw); font-weight: 560; }
+.kod .fn  { color: var(--kod-fn); }
+.kod .num { color: var(--kod-num); }
+.kod .str { color: var(--kod-str); }
+.kod .cmt { color: var(--kod-cmt); font-style: italic; }
+.radek-odkaz {
+  font-family: var(--mono); font-size: .84em; font-weight: 600; cursor: pointer;
+  background: var(--akcent-jemny); color: var(--akcent);
+  border: var(--ram) solid color-mix(in srgb, var(--akcent) 30%, transparent);
+  padding: .05em .45em; border-radius: var(--r-3);
+}
+.radek-odkaz:hover { background: var(--akcent); color: #fff; }
+
+/* ---------- 12. TABULKY ---------- */
+.tab-obal { overflow-x: auto; margin: 20px 0; }
+.tabulka { width: 100%; border-collapse: collapse; font-size: .92rem; font-variant-numeric: tabular-nums; }
+.tabulka th {
+  font-family: var(--mono); font-size: .68rem; font-weight: 600; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--text-3); text-align: center;
+  padding: 9px 14px; border-bottom: 2px solid var(--linka-2); white-space: nowrap;
+}
+.tabulka td { padding: 9px 14px; text-align: center; border-bottom: var(--ram) solid var(--linka); }
+.tabulka tr:last-child td { border-bottom: none; }
+.tabulka td.vlevo, .tabulka th.vlevo { text-align: left; }
+.tabulka tbody tr:hover td { background: var(--plocha-2); }
+body.motiv-projektor .tabulka th, body.motiv-projektor .tabulka td {
+  border: var(--ram) solid #000; padding: 11px 15px; }
+.tabulka input { width: 5em; text-align: center; padding: 4px 6px; font-size: .92em; }
+
+/* ---------- 13. CVIČENÍ ---------- */
+.cviceni {
+  border: var(--ram) solid var(--linka); border-radius: var(--r);
+  background: var(--plocha); padding: 26px 30px; margin: 18px 0;
+}
+.cviceni.hotovo { border-color: color-mix(in srgb, var(--ok) 45%, var(--linka)); }
+.cv-hlava { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+.cv-cislo {
+  font-family: var(--mono); font-size: .72rem; font-weight: 600; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--text-3);
+}
+.uroven {
+  font-family: var(--mono); font-size: .66rem; font-weight: 600; letter-spacing: .1em;
+  text-transform: uppercase; padding: 3px 9px; border-radius: 99px;
+  border: var(--ram) solid currentColor;
+}
+.uroven.u1 { color: var(--ok); }
+.uroven.u2 { color: var(--akcent); }
+.uroven.u3 { color: var(--matur); }
+.cv-typ {
+  margin-left: auto; font-family: var(--mono); font-size: .66rem; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--text-3);
+}
+.cv-zadani { margin-bottom: 18px; }
+.cv-moznosti { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.cv-moznost {
+  display: flex; gap: 12px; align-items: flex-start; padding: 12px 15px;
+  border: var(--ram) solid var(--linka-2); border-radius: var(--r-2); cursor: pointer;
+  background: var(--plocha); transition: border-color .12s, background .12s;
+}
+.cv-moznost:hover { border-color: var(--akcent); background: var(--akcent-jemny); }
+.cv-moznost input { margin-top: .3em; accent-color: var(--akcent); width: 16px; height: 16px; flex: 0 0 auto; }
+.cv-moznost.spravne { border-color: var(--ok); background: var(--ok-jemny); }
+.cv-moznost.spatne  { border-color: var(--chyba); background: var(--chyba-jemny); }
+.cv-zpetna {
+  border-radius: var(--r-2); padding: 14px 18px; margin-top: 14px; font-size: .95rem;
+  border: var(--ram) solid var(--linka); border-left: 3px solid var(--text-3); background: var(--plocha-2);
+}
+.cv-zpetna.ok   { border-left-color: var(--ok); background: var(--ok-jemny); }
+.cv-zpetna.ne   { border-left-color: var(--chyba); background: var(--chyba-jemny); }
+.cv-zpetna.info { border-left-color: var(--akcent); background: var(--akcent-jemny); }
+.cv-nastroje { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cv-napoveda {
+  border: var(--ram) solid var(--linka); border-left: 3px solid var(--pozor);
+  background: var(--pozor-jemny); padding: 13px 17px; border-radius: var(--r-2);
+  margin-top: 12px; font-size: .94rem;
+}
+.cv-poradi { list-style: none; padding: 0; margin: 0 0 16px; display: flex; flex-direction: column; gap: 7px; }
+.cv-poradi li {
+  display: flex; align-items: center; gap: 12px; padding: 11px 15px;
+  border: var(--ram) solid var(--linka-2); border-radius: var(--r-2);
+  background: var(--plocha); cursor: grab; font-size: .95rem;
+}
+.cv-poradi li:hover { border-color: var(--akcent); }
+.cv-poradi li.tazeno { opacity: .35; }
+.cv-poradi li .sipky { margin-left: auto; display: flex; gap: 4px; }
+.cv-par { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; margin-bottom: 8px; }
+.cv-par .levy { padding: 11px 15px; border: var(--ram) solid var(--linka); border-radius: var(--r-2);
+  background: var(--plocha-2); font-size: .94rem; }
+
+/* ---------- 14. SEMAFOR / SAMOHODNOCENÍ ---------- */
+.umim-radek {
+  display: flex; gap: 18px; align-items: center; justify-content: space-between;
+  padding: 14px 0; border-bottom: var(--ram) solid var(--linka); flex-wrap: wrap;
+}
+@media (max-width: 700px) {
+  .umim-radek { flex-direction: column; align-items: flex-start; gap: 10px; }
+}
+.umim-radek:last-child { border-bottom: none; }
+.semafor { display: flex; gap: 6px; flex: 0 1 auto; flex-wrap: wrap; }
+.semafor button {
+  font: inherit; font-family: var(--mono); font-size: .66rem; font-weight: 600; letter-spacing: .08em;
+  text-transform: uppercase; cursor: pointer; padding: 5px 11px; border-radius: 99px;
+  border: var(--ram) solid var(--linka-2); background: var(--plocha); color: var(--text-3);
+}
+.semafor button:hover { border-color: currentColor; }
+.semafor button[data-h=zelena].vybrano  { background: var(--ok-jemny); border-color: var(--ok); color: var(--ok); }
+.semafor button[data-h=zluta].vybrano   { background: var(--pozor-jemny); border-color: var(--pozor); color: var(--pozor); }
+.semafor button[data-h=cervena].vybrano { background: var(--chyba-jemny); border-color: var(--chyba); color: var(--chyba); }
+
+/* ---------- 16. PREZENTAČNÍ REŽIM ---------- */
+body.prezentace .listva, body.prezentace .navigace-dole,
+body.prezentace .hlavicka { display: none; }
+body.prezentace .sekce { display: none; min-height: calc(100vh - 120px); padding-top: 40px; }
+body.prezentace .sekce.snimek-akt { display: block; animation: vjezd .28s ease both; }
+@keyframes vjezd { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+body.prezentace { font-size: calc(var(--fs) * 1.08); }
+body.prezentace .obal { padding-bottom: 90px; }
+.prez-listva {
+  display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 80;
+  background: var(--plocha); border-top: var(--ram) solid var(--linka);
+  padding: 10px 22px; align-items: center; gap: 14px; justify-content: center;
+}
+body.prezentace .prez-listva { display: flex; }
+.prez-listva .pocet { font-family: var(--mono); font-size: .85rem; font-weight: 600;
+  font-variant-numeric: tabular-nums; color: var(--text-2); }
+
+/* ---------- 17. NAVIGACE DOLE ---------- */
+.navigace-dole {
+  display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  margin-top: 56px; padding-top: 26px; border-top: var(--ram) solid var(--linka);
+}
+
+/* ---------- 18. DROBNOSTI ---------- */
+.mrizka-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.mrizka-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.mrizka-2 > *, .mrizka-3 > * { min-width: 0; }
+.karta, .sim, .cviceni, .sekce { min-width: 0; }
+.stred { text-align: center; }
+.tlum { color: var(--text-3); }
+.velke-cislo { font-family: var(--mono); font-size: 2.1rem; font-weight: 600;
+  letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+canvas { max-width: 100%; display: block; }
+.skryto { display: none !important; }
+.preskoc { position: absolute; left: -9999px; }
+.preskoc:focus { left: 14px; top: 14px; z-index: 200; background: var(--plocha);
+  padding: 10px 14px; border-radius: var(--r-3); border: var(--ram) solid var(--akcent); }
+hr { border: none; border-top: var(--ram) solid var(--linka); margin: 34px 0; }
+
+/* ---------- 19. RESPONZIVITA ---------- */
+@media (max-width: 900px) {
+  .mrizka-2, .mrizka-3, .sim-navod { grid-template-columns: 1fr; }
+  .sim-navod > div:first-child { border-right: none; border-bottom: var(--ram) solid var(--linka); }
+  .hlavicka { padding: 48px 22px 36px; }
+  .karta { padding: 24px 22px; }
+}
+@media (max-width: 480px) {
+  :root, body.motiv-svetly, body.motiv-tmavy { --fs: 16px; }
+  .obal { padding: 0 16px 100px; }
+  .karta, .cviceni { padding: 20px 17px; }
+  .sim-telo, .sim-ovladani, .sim-navod > div, .sim-hlava { padding-left: 16px; padding-right: 16px; }
+  .listva-nazev { display: none; }
+  .listva-obsah { padding: 9px 16px; }
+  .cv-typ { margin-left: 0; flex-basis: 100%; }
+  .hlavicka h1 { max-width: none; }
+}
+@media print {
+  .listva, .navigace-dole, .sim-ovladani, .prez-listva { display: none; }
+  body { background: #fff; font-size: 11pt; }
+  .karta, .sim, .cviceni { border: 1px solid #999; break-inside: avoid; }
+  .hlavicka { padding: 0 0 20px; }
+}
+
+/* ============================================================
+   20. BAREVNÉ KÓDOVÁNÍ SEKCÍ A KOMPONENT
+   Každý typ sekce má vlastní barvu. Barva se předává proměnnou
+   --c (sytá) a --c-bg (jemné pozadí) a promítne se do nadpisu,
+   simulací, tabulek i počítadel uvnitř sekce.
+   ============================================================ */
+.sekce { --c: var(--akcent); --c-bg: var(--akcent-jemny); }
+.sekce[data-barva="sediva"]  { --c: var(--c-sediva);  --c-bg: var(--c-sediva-bg); }
+.sekce[data-barva="jantar"]  { --c: var(--c-jantar);  --c-bg: var(--c-jantar-bg); }
+.sekce[data-barva="indigo"]  { --c: var(--c-indigo);  --c-bg: var(--c-indigo-bg); }
+.sekce[data-barva="modra"]   { --c: var(--c-modra);   --c-bg: var(--c-modra-bg); }
+.sekce[data-barva="tyrkys"]  { --c: var(--c-tyrkys);  --c-bg: var(--c-tyrkys-bg); }
+.sekce[data-barva="zelena"]  { --c: var(--c-zelena);  --c-bg: var(--c-zelena-bg); }
+.sekce[data-barva="cervena"] { --c: var(--c-cervena); --c-bg: var(--c-cervena-bg); }
+.sekce[data-barva="fialova"] { --c: var(--c-fialova); --c-bg: var(--c-fialova-bg); }
+.sekce[data-barva="ruzova"]  { --c: var(--c-ruzova);  --c-bg: var(--c-ruzova-bg); }
+
+/* nadpis sekce: barevná linka + barevný čip s číslem */
+.nadpis-sekce { border-top: 3px solid var(--c); }
+body.motiv-projektor .nadpis-sekce { border-top-width: 5px; }
+.sekce:first-of-type .nadpis-sekce { border-top: 3px solid var(--c); padding-top: 22px; margin-top: 30px; }
+.nadpis-sekce .cislo { color: var(--c); background: var(--c-bg); border-color: currentColor; }
+body.motiv-projektor .nadpis-sekce .cislo { border-color: var(--c); border-width: 2.5px; }
+
+/* simulace v barvě sekce */
+.sim-hlava { background: var(--c-bg); border-bottom-color: var(--c); border-bottom-width: 2px; }
+body.motiv-projektor .sim-hlava { border-bottom-width: 3px; }
+.sim-hlava::before { background: var(--c); }
+.sim-hlava h3 { color: var(--c); }
+.sim-navod > div > b:first-child { color: var(--c); }
+.citac .popis { color: var(--c); }
+.tabulka th { background: var(--c-bg); color: var(--c); border-bottom-color: var(--c); }
+body.motiv-projektor .tabulka th { color: #000; }
+
+/* vysvětlivky – každý typ má jednu jasnou barvu */
+.ramecek { border-left-width: 4px; }
+.ramecek.klic     { border-left-color: var(--c-indigo);  background: var(--c-indigo-bg); }
+.ramecek.klic .stitek     { color: var(--c-indigo); }
+.ramecek.omyl     { border-left-color: var(--c-cervena); background: var(--c-cervena-bg); }
+.ramecek.omyl .stitek     { color: var(--c-cervena); }
+.ramecek.maturita { border-left-color: var(--c-fialova); background: var(--c-fialova-bg); }
+.ramecek.maturita .stitek { color: var(--c-fialova); }
+.ramecek.krok     { border-left-color: var(--c-tyrkys);  background: var(--c-tyrkys-bg); }
+.ramecek.krok .stitek     { color: var(--c-tyrkys); }
+.ramecek.vtip     { border-left-color: var(--c-jantar);  background: var(--c-jantar-bg); }
+.ramecek.vtip .stitek     { color: var(--c-jantar); }
+body.motiv-projektor .ramecek { border: 2.5px solid #000; border-left-width: 10px; }
+
+details.zvidavi > summary { color: var(--c-modra); }
+details.zvidavi { border-left: 4px solid var(--c-modra); }
+
+/* cvičení: barevný pruh podle obtížnosti */
+.cviceni { border-left-width: 4px; }
+.cviceni.uroven-1 { border-left-color: var(--c-zelena); }
+.cviceni.uroven-2 { border-left-color: var(--c-modra); }
+.cviceni.uroven-3 { border-left-color: var(--c-fialova); }
+.uroven.u1 { color: var(--c-zelena);  background: var(--c-zelena-bg); }
+.uroven.u2 { color: var(--c-modra);   background: var(--c-modra-bg); }
+.uroven.u3 { color: var(--c-fialova); background: var(--c-fialova-bg); }
+.cviceni.hotovo { border-color: var(--c-zelena); border-left-color: var(--c-zelena); }
+
+/* zpětná vazba */
+.cv-zpetna.ok   { border-left-width: 4px; border-left-color: var(--c-zelena);  background: var(--c-zelena-bg); }
+.cv-zpetna.ne   { border-left-width: 4px; border-left-color: var(--c-cervena); background: var(--c-cervena-bg); }
+.cv-zpetna.info { border-left-width: 4px; border-left-color: var(--c-modra);   background: var(--c-modra-bg); }
+.cv-napoveda    { border-left-width: 4px; border-left-color: var(--c-jantar);  background: var(--c-jantar-bg); }
+.cv-moznost.spravne { border-color: var(--c-zelena);  background: var(--c-zelena-bg); }
+.cv-moznost.spatne  { border-color: var(--c-cervena); background: var(--c-cervena-bg); }
+
+/* semafor */
+.semafor button[data-h=zelena].vybrano  { background: var(--c-zelena-bg);  border-color: var(--c-zelena);  color: var(--c-zelena); }
+.semafor button[data-h=zluta].vybrano   { background: var(--c-jantar-bg);  border-color: var(--c-jantar);  color: var(--c-jantar); }
+.semafor button[data-h=cervena].vybrano { background: var(--c-cervena-bg); border-color: var(--c-cervena); color: var(--c-cervena); }
+
+/* učitelské bloky s řešením */
+.res { border-left-width: 4px; border-left-color: var(--c-zelena); background: var(--c-zelena-bg); }
+.res .odp { color: var(--c-zelena); }
+.rez.p { color: var(--c-indigo); }
+.rez.s { color: var(--c-zelena); }
+.rez.d { color: var(--c-jantar); }
+
+/* barevné zvýraznění pojmů v textu */
+.poj { font-weight: 620; color: var(--c-modra); }
+.cislo-zvyr { font-family: var(--mono); font-weight: 650; color: var(--c-indigo); font-variant-numeric: tabular-nums; }
+
+/* legenda barev sekcí (v rozcestníku i na začátku lekce) */
+.barvy-legenda { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+.barvy-legenda span { font-family: var(--mono); font-size: .66rem; font-weight: 600; letter-spacing: .08em;
+  text-transform: uppercase; padding: 3px 10px; border-radius: 99px; border: var(--ram) solid currentColor; }
+
+/* klávesy v textu */
+kbd { font-family: var(--mono); font-size: .82em; font-weight: 600; padding: .12em .45em;
+  border: var(--ram) solid var(--linka-2); border-bottom-width: 2px; border-radius: var(--r-3);
+  background: var(--plocha-2); color: var(--text); }
+
+</style>
+<style>
+/* ---- tahák: na obrazovce čitelný, při tisku přesně jedna strana A4 ---- */
+.th-mrizka { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; margin-top: 18px; }
+@media (max-width: 860px) { .th-mrizka { grid-template-columns: minmax(0, 1fr); } }
+.th-blok { border: var(--ram) solid var(--linka); border-radius: var(--r-2); padding: 12px 14px; background: var(--plocha); min-width: 0; }
+.th-blok h2 { font-size: 1.02rem; margin: 0 0 8px; padding-bottom: 4px; border-bottom: 2px solid var(--c); color: var(--text); }
+.th-blok[data-b="modra"] { --c: var(--c-modra); } .th-blok[data-b="indigo"] { --c: var(--c-indigo); }
+.th-blok[data-b="tyrkys"] { --c: var(--c-tyrkys); } .th-blok[data-b="zelena"] { --c: var(--c-zelena); }
+.th-blok[data-b="fialova"] { --c: var(--c-fialova); } .th-blok[data-b="cervena"] { --c: var(--c-cervena); }
+.th-sirky { grid-column: 1 / -1; }
+.th t { }
+.th-obal { overflow-x: auto; max-width: 100%; }
+@media print { .th-obal { overflow: visible; } }
+@media (max-width: 480px) { .th-tab td:first-child { white-space: normal !important; } .th-tab .cara-vzor { display: block; } .th-tab { font-size: .78rem; } .th-tab th, .th-tab td { padding: 3px 3px; } }
+.th-tab { width: 100%; border-collapse: collapse; font-size: .86rem; }
+.th-tab th, .th-tab td { border-bottom: var(--ram) solid var(--linka); padding: 3px 5px; text-align: left; vertical-align: top; }
+.th-tab th { font-family: var(--mono); font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; color: var(--text-2); }
+.th-blok ol, .th-blok ul { margin: 0; padding-left: 1.3em; font-size: .88rem; }
+.th-blok li { margin: 2px 0; }
+.th-blok p { font-size: .88rem; margin: 4px 0; }
+.cara-vzor { display: inline-block; vertical-align: middle; margin-right: 4px; }
+.th-hlava { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+.th-hlava h1 { margin: 0; font-size: 1.6rem; }
+body.motiv-projektor .th-tab { font-size: 1rem; }
+
+@page { size: A4 portrait; margin: 8mm; }
+@media print {
+  body, body.motiv-tmavy, body.motiv-projektor { background: #fff !important; color: #000 !important; font-size: 8.4pt !important; }
+  .listva, .navigace-dole, .prez-listva, .preskoc, .th-tisk { display: none !important; }
+  .obal { max-width: none !important; padding: 0 !important; margin: 0 !important; }
+  .th-hlava h1 { font-size: 13pt; }
+  .th-mrizka { grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 4px; }
+  .th-blok { padding: 4px 6px; border-color: #999; border-radius: 4px; break-inside: avoid; }
+  .th-blok h2 { font-size: 9.6pt; margin: 0 0 3px; padding-bottom: 2px; }
+  .th-tab { font-size: 8pt; }
+  .th-tab th { font-size: 6.6pt; }
+  .th-tab th, .th-tab td { padding: 1px 3px; }
+  .th-blok ol, .th-blok ul, .th-blok p { font-size: 8.2pt; margin: 1px 0; }
+  .th-blok li { margin: 0; }
+  code { font-size: 7.6pt; padding: 0 2px; }
+}
+</style>
+<style>@media screen{
+/* ===== Učebnice po hrách · vzhled řady Složitost (DAA) =====
+   Vkládá se ZA jádro původního kurzu (core.css) a přepisuje jen barvy, písmo a hlavičku.
+   Barvy sekcí (rozcvička šedá, cvičení zelená …) zůstávají, protože nesou význam. */
+:root,body.motiv-svetly{
+  --pozadi:#f2f0eb;--plocha:#ffffff;--plocha-2:#f7f5f0;--plocha-3:#eeebe3;
+  --text:#141416;--text-2:#3f3d39;--text-3:#5c5850;--linka:#e3ded3;--linka-2:#cbc4b5;
+  --akcent:#c4262e;--akcent-2:#9e1c23;--akcent-jemny:#fbeaea;
+  --kod-plocha:#f7f5f0;--kod-akt:#fff1c7;--kod-akt-ram:#d9b450;
+  --pismo:"Inter","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --f-h:"Montserrat","Inter","Segoe UI","Helvetica Neue",Arial,system-ui,sans-serif;
+  --f-ruka:"Segoe Print","Bradley Hand","Chalkboard SE","Comic Neue","Comic Sans MS",cursive}
+body.motiv-tmavy{
+  --pozadi:#0f1012;--plocha:#18191c;--plocha-2:#1d1e22;--plocha-3:#23252a;
+  --text:#f3f1ec;--text-2:#c9c7c1;--text-3:#a9a8a3;--linka:#2a2c31;--linka-2:#3a3d44;
+  --akcent:#ff6166;--akcent-2:#ff8a8e;--akcent-jemny:#2a1718;
+  --kod-plocha:#0b0c0e;--kod-akt:#2c2410;--kod-akt-ram:#6d5c22;
+  --f-h:"Montserrat","Inter","Segoe UI","Helvetica Neue",Arial,system-ui,sans-serif;
+  --f-ruka:"Segoe Print","Bradley Hand","Chalkboard SE","Comic Neue","Comic Sans MS",cursive}
+body.motiv-projektor{--f-h:Arial,Helvetica,sans-serif;--f-ruka:Arial,sans-serif}
+
+/* hlavička jako tabule: tmavý pás, velký titulek, červený akcent */
+body:not(.motiv-projektor) .hlavicka{background:#0f1012;color:#f3f1ec;border-bottom:0}
+body:not(.motiv-projektor) .hlavicka .podtitul{color:#c9c7c1}
+.hlavicka h1{font-family:var(--f-h);font-weight:900;text-transform:uppercase;letter-spacing:-.01em;line-height:1}
+body:not(.motiv-projektor) .hlavicka h1{color:#f3f1ec}
+.hlavicka .odznak{font-family:var(--f-h);font-weight:700;letter-spacing:.2em;text-transform:uppercase}
+body:not(.motiv-projektor) .hlavicka .odznak{color:#a9a8a3}
+body:not(.motiv-projektor) .hlavicka .odznak::before,body:not(.motiv-projektor) .hlavicka-obsah::before{background:#ff6166!important;border-color:#ff6166!important}
+.kap-cislo{display:inline-block;font:800 22px/1 var(--f-h);color:#fff;background:#c7313a;padding:7px 9px 6px;border-radius:3px;margin-right:12px;letter-spacing:.02em;vertical-align:middle}
+.nadpis-sekce h2,.sekce h2{font-family:var(--f-h);font-weight:800;letter-spacing:-.01em}
+.listva{font-family:var(--f-h)}
+
+/* „Ve hře“: rozbalovací rámeček s odkazem na hru */
+details.vehre{margin:18px 0;border:2px solid var(--akcent);border-radius:8px;background:var(--plocha);overflow:hidden}
+details.vehre>summary{cursor:pointer;list-style:none;padding:12px 16px;font-family:var(--f-h);font-weight:800;display:flex;gap:10px;align-items:center}
+details.vehre>summary::-webkit-details-marker{display:none}
+details.vehre>summary::before{content:"🎮";font-size:1.2em}
+details.vehre>summary::after{content:"+";margin-left:auto;font-family:var(--mono);font-weight:700;color:var(--akcent)}
+details.vehre[open]>summary::after{content:"−"}
+details.vehre>summary small{display:block;font-family:var(--pismo);font-weight:400;color:var(--text-3);font-size:.85em}
+details.vehre>div{padding:2px 18px 14px;border-top:1px solid var(--linka)}
+details.vehre .spis{display:inline-block;font:700 .72rem/1 var(--f-h);letter-spacing:.14em;text-transform:uppercase;color:#fff;background:#c7313a;padding:4px 7px;border-radius:3px;margin-right:6px}
+body.motiv-projektor details.vehre{border-width:4px}
+
+/* navigace mezi částmi učebnice */
+.uc-nav{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0}
+.uc-pozn{border-left:6px solid var(--akcent);background:var(--akcent-jemny);padding:12px 16px;border-radius:6px;margin:16px 0}
+
+/* obrázky převzaté z her (papírová karta s ručně kresleným náčrtkem) */
+.v2fig{--zl:#fbf1c7;--red:#b8232b;--red-btn:#c7313a;--ink:#1c1b19;--muted:#5a554b;--card:#f8f5ee;--line:#cbc2ae;--panel:#f1ece1;--ok:#1c6b3a;--ok-sv:#dfeee2;
+  --tn:#2563eb;--tn2:#e07b00;--tlog:#0e9aa7;--t2n:#9d174d;--t1:#2e9e4f;--tnlog:#7c3aed;--f-tx:var(--pismo);--f-mo:var(--mono);
+  background:#f8f5ee;color:#1c1b19;border-radius:3px;padding:12px 16px;margin:18px 0;box-shadow:0 12px 26px rgba(0,0,0,.18);transform:rotate(.3deg)}
+.v2fig figure{margin:0}
+.v2fig .ilu{display:block;width:100%;height:auto;margin:8px 0;color:#1c1b19}
+.v2fig .ilu text{font:600 13px var(--pismo);fill:currentColor}.v2fig .ilu text.m{fill:#5a554b;font-weight:400}
+.v2fig .ilu.ruka text{font-family:var(--f-ruka);font-weight:400;font-size:14px}
+.v2fig .ilu :is(path,line,rect,circle,ellipse,polyline,polygon){filter:url(#rucne)}
+.v2fig figcaption{font-family:var(--f-ruka);font-size:17px;margin-top:6px;color:#1c1b19}
+.v2fig .dva{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.v2fig .pap{border:1px solid #cbc2ae;border-radius:6px;padding:10px 12px;background:#fffdf8}
+.v2fig pre.py{background:#191b1f;color:#eee7d8;border-radius:6px;padding:10px 12px;font:14px/1.5 var(--mono);overflow:auto;margin:6px 0}
+.v2fig pre.py .n{display:inline-block;width:1.6em;color:#8b867c}.v2fig pre.py mark{background:#5c4a12;color:#fff}
+.v2fig .pravidla4{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}.v2fig .pravidla4>div{border:1px solid #cbc2ae;border-radius:4px;padding:6px 8px;background:#fffdf8}.v2fig .pravidla4 b{display:block}.v2fig .pravidla4 small{display:block;color:#5a554b}
+.v2fig .faze3{display:flex;border:2px solid #1c1b19;border-radius:4px;overflow:hidden}.v2fig .faze3 span{flex:1;padding:10px 8px;text-align:center;font-weight:700;border-right:2px dashed #1c1b19}.v2fig .faze3 span:last-child{border-right:0}
+.v2fig .kal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:360px}.v2fig .kal b,.v2fig .kal span{text-align:center;padding:4px 0}.v2fig .kal span{border:1.5px solid #1c1b19;border-radius:3px;background:#fffdf8}
+.v2fig .supl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.v2fig .supl span{border:2px solid #1c1b19;border-radius:4px;padding:4px 6px;min-height:46px;background:#fffdf8;font-weight:700;text-align:center}.v2fig .supl span small{display:block;font-weight:400;color:#5a554b;font-size:13px}
+.v2fig .uctenka{max-width:340px;margin:0 auto;padding:14px 18px;background:#fffdf8;border:1.5px dashed #1c1b19;font:15px var(--mono);display:flex;flex-direction:column;gap:4px}
+.v2fig table{border-collapse:collapse}.v2fig th,.v2fig td{border:1px solid #cbc2ae;padding:4px 8px}
+body.motiv-projektor .v2fig{transform:none;box-shadow:none;border:3px solid #000}
+@media(max-width:640px){.v2fig .dva{grid-template-columns:minmax(0,1fr)}.v2fig .supl{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.v2fig{transform:none}}
+@media (max-width:600px){select{max-width:100%}}
+
+}@media print{body,body.motiv-tmavy,body.motiv-projektor{font-size:8pt !important}}</style>
+</head>
+<body class="motiv-svetly">
+<a href="#obsah" class="preskoc">Přeskočit na obsah</a>
+<div class="listva">
+ <div class="listva-obsah">
+  <span class="listva-nazev">Složitost algoritmů · Tahák</span>
+  <div class="listva-tlacitka">
+   <button class="tl mini" id="tl-motiv">Světlý</button>
+   <button class="tl mini th-tisk" onclick="window.print()">Vytisknout</button>
+  </div>
+ </div>
+</div>
+
+<main class="obal" id="obsah" style="max-width:1180px">
+<div class="th-hlava" style="margin-top:18px">
+ <h1>Složitost algoritmů – tahák</h1>
+ <span class="tlum" style="font-family:var(--mono);font-size:.8rem">lekce 1–8 + bonus 9 · vytiskni na jednu stranu A4</span>
+</div>
+
+<div class="th-mrizka">
+
+ <div class="th-blok th-sirky" data-b="indigo">
+  <h2>Třídy složitosti (od nejlepší) a co udělá zdvojnásobení n</h2>
+  <div class="th-obal"><table class="th-tab" id="th-tridy"></table></div>
+ </div>
+
+ <div class="th-blok" data-b="modra">
+  <h2>Pojmy a zápis O</h2>
+  <ul>
+   <li><b>Časová složitost</b> (time complexity): počet elementárních kroků jako funkce velikosti vstupu n. Ne sekundy – ty závisí na stroji.</li>
+   <li><b>Paměťová složitost</b> (space complexity): paměť <b>navíc</b> ke vstupu.</li>
+   <li><b>O(f(n))</b> = pro velká n práce neroste rychleji než f(n), až na konstantu. Tempo růstu, ne přesný počet.</li>
+   <li><b>Zjednodušení:</b> ① nech jen nejrychleji rostoucí člen, ② zahoď násobící konstantu. Exponent nikdy! 3n² + 20n + 100 → O(n²).</li>
+   <li>Vnořené cykly se <b>násobí</b>, cykly za sebou se <b>sčítají</b>.</li>
+   <li><b>log₂ n</b> = kolikrát lze n rozpůlit, než zbude 1: 8 → 3, 1 000 → 10, 10⁶ → 20, 10⁹ → 30.</li>
+  </ul>
+ </div>
+
+ <div class="th-blok" data-b="fialova">
+  <h2>Případy a paměť</h2>
+  <ul>
+   <li><b>Nejlepší / průměrný / nejhorší případ</b> (best / average / worst case): práce pro nejpříznivější, typický a nejnepříznivější vstup.</li>
+   <li>Udává se <b>nejhorší</b> – je to <b>záruka</b> pro každý vstup.</li>
+   <li>Lineární hledání: 1 / (n + 1)/2 / n.</li>
+   <li><b>Paměť navíc:</b> O(1) = pár proměnných (řazení na místě), O(n) = nový seznam (merge sort) či rekurze hloubky n.</li>
+   <li><b>Čas × paměť:</b> duplicity O(n²) bez paměti, nebo O(n) s n krabičkami; memoizace: fib O(2ⁿ) → O(n).</li>
+   <li><b>Hranice:</b> cestující (n − 1)!/2 tras; heuristika rychle, bez záruky optima.</li>
+  </ul>
+ </div>
+
+ <div class="th-blok th-sirky" data-b="zelena">
+  <h2>Algoritmy</h2>
+  <div class="th-obal"><table class="th-tab">
+   <tr><th>algoritmus</th><th>princip</th><th>nejlepší</th><th>nejhorší</th><th>paměť navíc</th><th>poznámka</th></tr>
+   <tr><td><b>lineární vyhledávání</b></td><td>prvek po prvku</td><td>O(1)</td><td>O(n)</td><td>O(1)</td><td>na čemkoli</td></tr>
+   <tr><td><b>binární vyhledávání</b></td><td>doprostřed, zahoď půlku</td><td>O(1)</td><td>O(log n)</td><td>O(1)</td><td>jen <b>seřazené</b>; nejvýš ⌊log₂ n⌋ + 1</td></tr>
+   <tr><td><b>naivní hledání vzorku</b></td><td>okénko na n − m + 1 polohách</td><td>O(n)</td><td>O(m · n)</td><td>O(1)</td><td>nejhůř „aaaa…“ / „aaab“</td></tr>
+   <tr><td><b>s otiskem (Rabin–Karp)</b></td><td>porovnej otisky, posun: −odchází +přichází</td><td colspan="2">O(n + m) v praxi</td><td>O(1)</td><td>při shodě otisků ověř (kolize)</td></tr>
+   <tr><td><b>bubble sort</b></td><td>prohazuj sousedy</td><td colspan="2">vždy n(n − 1)/2 → O(n²)</td><td>O(1)</td><td>10 prvků → 45 porovnání</td></tr>
+   <tr><td><b>insertion sort</b></td><td>vkládej do seřazené části</td><td>O(n) (seřazený)</td><td>O(n²) (obrácený)</td><td>O(1)</td><td>dobrý na téměř seřazená data</td></tr>
+   <tr><td><b>merge sort</b> (zdola nahoru)</td><td>slévej úseky 1 → 2 → 4 → …</td><td colspan="2">log₂ n pater × n → O(n log n)</td><td>O(n)</td><td>slití nejvýš n − 1 porovnání</td></tr>
+  </table></div>
+ </div>
+
+ <div class="th-blok" data-b="tyrkys">
+  <h2>Analýza kódu v sedmi krocích</h2>
+  <ol>
+   <li>Najdi vstup a urči, co je <b>n</b> (případně m a n).</li>
+   <li>Najdi všechny cykly; u každého: kolikrát proběhne?</li>
+   <li>Vnořené <b>násob</b>, za sebou <b>sčítej</b>.</li>
+   <li>Nerovnoměrné cykly: <code>i *= 2</code> → log n; <code>range(0, n, 2)</code> → n/2; <code>range(5)</code> → konstanta; <code>range(i)</code> → trojúhelník n(n − 1)/2.</li>
+   <li>Skryté cykly: <code>in</code>, <code>max</code>, <code>sum</code>, <code>sorted</code>, <code>s + [x]</code> jsou O(n); <code>len</code>, <code>s[i]</code> O(1).</li>
+   <li>Zjednoduš. <code>break</code>: udávej nejhorší případ.</li>
+   <li>Ověř malým n (n = 4) nebo zdvojnásobením.</li>
+  </ol>
+ </div>
+
+ <div class="th-blok" data-b="cervena">
+  <h2>Čísla a pasti</h2>
+  <ul>
+   <li>1 + 2 + … + n = n(n + 1)/2 · dvojic je n(n − 1)/2 · trojic n(n − 1)(n − 2)/6.</li>
+   <li>2¹⁰ ≈ 1 000 · 2²⁰ ≈ 10⁶ · 1 000× rychlejší stroj: O(n) → 1 000× větší n, O(n²) → 32×, O(2ⁿ) → +10.</li>
+   <li>Počítač ≈ 10⁹ kroků/s (Python ≈ 10⁷). O(n²) pro 10⁶ ≈ 17 min, O(n log n) ≈ 0,02 s.</li>
+   <li><b>Krabice (bonus):</b> <code>x in</code> seznam O(n), množina / slovník průměrně O(1) (otisk → přihrádka; kolize nejhůř O(n)); <code>pop(0)</code>, <code>insert(0, x)</code> O(n), <code>append</code>, <code>pop()</code> O(1).</li>
+   <li><b>Pasti:</b> O(1) ≠ okamžitě · O(n²) není vždy horší (malá n) · log n ≠ n · dva cykly za sebou ≠ n² · <code>in</code> není 1 krok · O(m · n) ≠ O(n²).</li>
+  </ul>
+ </div>
+
+</div>
+<div class="navigace-dole">
+ <a class="tl" href="index.html">← Učebnice</a>
+ <a class="tl" href="lekce_08a_analyza_kodu_student.html">Lekce 8</a>
+</div>
+</main>
+<div class="prez-listva"></div>
+
+<script>
+/* ============================================================
+   SLOŽITOST ALGORITMŮ – společné jádro chování (část A)
+   Autor: výukový materiál pro gymnázium. Vše česky komentované,
+   ať si to učitel může upravit.
+   ============================================================ */
+"use strict";
+
+/* ---------- ÚLOŽIŠTĚ: postup a odpovědi v localStorage ---------- */
+const Ulozista = {
+  predpona: "slozitost.",
+  nacti(klic, vychozi) {
+    try {
+      const s = localStorage.getItem(this.predpona + klic);
+      return s === null ? vychozi : JSON.parse(s);
+    } catch (e) { return vychozi; }        // soukromé okno apod.
+  },
+  uloz(klic, hodnota) {
+    try { localStorage.setItem(this.predpona + klic, JSON.stringify(hodnota)); }
+    catch (e) { /* ticho: bez ukládání to funguje taky */ }
+  },
+  smazLekci(lekce) {
+    try {
+      const k = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const klic = localStorage.key(i);
+        if (klic && klic.startsWith(this.predpona + "l" + lekce + ".")) k.push(klic);
+      }
+      k.forEach(x => localStorage.removeItem(x));
+    } catch (e) {}
+  }
+};
+
+
+/* ---------- IKONY: malé jednobarevné SVG, žádné emoji ---------- */
+const Ikona = {
+  _s: 'stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"',
+  obal(d, extra) { return '<svg viewBox="0 0 16 16" aria-hidden="true" ' + (extra || "") + '>' + d + "</svg>"; },
+  prehrat() { return this.obal('<path d="M5 3.5 12.5 8 5 12.5Z" fill="currentColor" stroke="none"/>'); },
+  pauza()   { return this.obal('<rect x="4.5" y="3.5" width="2.6" height="9" fill="currentColor" stroke="none"/><rect x="8.9" y="3.5" width="2.6" height="9" fill="currentColor" stroke="none"/>'); },
+  krok()    { return this.obal('<path d="M4 3.5 10 8 4 12.5Z" fill="currentColor" stroke="none"/><rect x="11" y="3.5" width="1.8" height="9" fill="currentColor" stroke="none"/>'); },
+  zpet()    { return this.obal('<path d="M12 3.5 6 8l6 4.5Z" fill="currentColor" stroke="none"/><rect x="3.2" y="3.5" width="1.8" height="9" fill="currentColor" stroke="none"/>'); },
+  reset()   { return this.obal('<path d="M13 8a5 5 0 1 1-1.6-3.7" ' + this._s + '/><path d="M13.2 2.6v2.8h-2.8" ' + this._s + '/>'); },
+  motiv()   { return this.obal('<circle cx="8" cy="8" r="4.3" ' + this._s + '/><path d="M8 3.7V2M8 14v-1.7M3.7 8H2M14 8h-1.7M4.9 4.9 3.7 3.7M12.3 12.3l-1.2-1.2M11.1 4.9l1.2-1.2M3.7 12.3l1.2-1.2" ' + this._s + '/>'); },
+  prezentace(){ return this.obal('<rect x="2" y="3" width="12" height="8.5" rx="1.2" ' + this._s + '/><path d="M6 13.5h4" ' + this._s + '/>'); },
+  sipkaV()  { return this.obal('<path d="M6 3.5 10.5 8 6 12.5" ' + this._s + '/>'); },
+  sipkaZ()  { return this.obal('<path d="M10 3.5 5.5 8 10 12.5" ' + this._s + '/>'); },
+  kriz()    { return this.obal('<path d="M4 4l8 8M12 4l-8 8" ' + this._s + '/>'); },
+  ok()      { return this.obal('<path d="M3 8.5 6.5 12 13 4.5" ' + this._s + '/>'); },
+  klic()    { return this.obal('<circle cx="5" cy="8" r="2.6" ' + this._s + '/><path d="M7.6 8H14M11.6 8v2.4M13.4 8v1.8" ' + this._s + '/>'); },
+  napoveda(){ return this.obal('<circle cx="8" cy="8" r="6" ' + this._s + '/><path d="M6.3 6.2a1.8 1.8 0 1 1 2.3 1.9c-.4.2-.6.5-.6 1v.3" ' + this._s + '/><circle cx="8" cy="11.6" r=".8" fill="currentColor" stroke="none"/>'); }
+};
+
+
+/* ---------- ČESKÉ FORMÁTOVÁNÍ ČÍSEL ----------
+   Desetinná ČÁRKA, mezery po tisících, mocniny horním indexem.
+   Používej všude, kde se číslo ukazuje studentovi.               */
+const Format = {
+  HORNI: { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵",
+           "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹", "-": "⁻" },
+  /* 3.14159 -> "3,1" */
+  des(x, mist) {
+    if (!isFinite(x)) return "∞";
+    return x.toFixed(mist === undefined ? 1 : mist).replace(".", ",");
+  },
+  /* 1234567 -> "1 234 567" */
+  cele(x) {
+    if (!isFinite(x)) return "∞";
+    return Math.round(x).toLocaleString("cs-CZ");
+  },
+  /* 12 -> "¹²" */
+  exp(e) { return String(e).split("").map(z => this.HORNI[z] || z).join(""); },
+  /* velká čísla: do milionu normálně, dál jako 1,2 · 10¹² */
+  velke(x) {
+    if (!isFinite(x)) return "nepředstavitelně mnoho";
+    if (Math.abs(x) < 1e6) return this.cele(x);
+    const e = Math.floor(Math.log10(Math.abs(x)));
+    const m = x / Math.pow(10, e);
+    return this.des(m, 1) + " · 10" + this.exp(e);
+  },
+  /* násobek: 4 -> "4×", 1.33 -> "1,33×" */
+  nasobek(x) {
+    if (!isFinite(x)) return "∞×";
+    if (x >= 1000) return (x < 1e9 ? this.cele(x) : this.velke(x)) + "×";
+    if (Math.abs(x - Math.round(x)) < 0.005) return Math.round(x) + "×";
+    return this.des(x, 2) + "×";
+  }
+};
+/* zkratky, ať se v lekcích píše krátce */
+function des(x, m) { return Format.des(x, m); }
+function cele(x) { return Format.cele(x); }
+
+/* ---------- MOTIV: světlý / tmavý / projektor ---------- */
+const Motiv = {
+  seznam: ["svetly", "tmavy", "projektor"],
+  nazvy: { svetly: "Světlý", tmavy: "Tmavý", projektor: "Projektor" },
+  aktualni: "svetly",
+  nastav(m) {
+    this.aktualni = m;
+    document.body.classList.remove("motiv-svetly", "motiv-tmavy", "motiv-projektor");
+    document.body.classList.add("motiv-" + m);
+    Ulozista.uloz("motiv", m);
+    const t = document.getElementById("tl-motiv");
+    if (t) { t.innerHTML = Ikona.motiv() + this.nazvy[m]; t.setAttribute("aria-label", "Režim zobrazení: " + this.nazvy[m] + ". Klávesa M přepne další."); }
+    // všechny grafy se musí překreslit, barvy i tloušťky čar se změnily
+    document.dispatchEvent(new CustomEvent("motiv-zmenen", { detail: m }));
+  },
+  dalsi() {
+    const i = this.seznam.indexOf(this.aktualni);
+    this.nastav(this.seznam[(i + 1) % this.seznam.length]);
+  },
+  start() { this.nastav(Ulozista.nacti("motiv", "svetly")); }
+};
+
+/* ---------- PREZENTAČNÍ REŽIM (klávesa P) ---------- */
+const Prezentace = {
+  zapnuta: false, index: 0, snimky: [],
+  prepni() { this.zapnuta ? this.vypni() : this.zapni(); },
+  zapni() {
+    this.snimky = Array.from(document.querySelectorAll(".sekce"));
+    if (!this.snimky.length) return;
+    this.zapnuta = true;
+    document.body.classList.add("prezentace");
+    this.index = 0; this.zobraz();
+  },
+  vypni() {
+    this.zapnuta = false;
+    document.body.classList.remove("prezentace");
+    this.snimky.forEach(s => s.classList.remove("snimek-akt"));
+  },
+  zobraz() {
+    this.snimky.forEach((s, i) => s.classList.toggle("snimek-akt", i === this.index));
+    const p = document.getElementById("prez-pocet");
+    if (p) p.textContent = (this.index + 1) + " / " + this.snimky.length;
+    window.scrollTo(0, 0);
+  },
+  posun(o) {
+    if (!this.zapnuta) return;
+    this.index = Math.max(0, Math.min(this.snimky.length - 1, this.index + o));
+    this.zobraz();
+  }
+};
+
+/* ---------- ZVÝRAZŇOVAČ PYTHONU + čísla řádků ---------- */
+const Kod = {
+  klicova: ["for", "while", "if", "elif", "else", "in", "range", "def", "return",
+            "break", "continue", "and", "or", "not", "True", "False", "None", "import"],
+  vestavene: ["len", "print", "sorted", "abs", "min", "max", "sum", "int", "str", "list", "time", "append",
+              "set", "dict", "add", "pop", "insert", "remove"],   // poslední řádek přidán pro bonusovou lekci 9
+  // Obarví jeden řádek Pythonu. Jednoduchý stavový průchod znak po znaku.
+  obarvi(radek) {
+    let out = "", i = 0;
+    while (i < radek.length) {
+      const z = radek[i];
+      if (z === "#") { out += '<span class="cmt">' + this.esc(radek.slice(i)) + "</span>"; break; }
+      if (z === '"' || z === "'") {
+        let j = i + 1;
+        while (j < radek.length && radek[j] !== z) j++;
+        out += '<span class="str">' + this.esc(radek.slice(i, j + 1)) + "</span>";
+        i = j + 1; continue;
+      }
+      if (/[0-9]/.test(z) && !/[A-Za-z_]/.test(radek[i - 1] || " ")) {
+        let j = i; while (j < radek.length && /[0-9.]/.test(radek[j])) j++;
+        out += '<span class="num">' + radek.slice(i, j) + "</span>"; i = j; continue;
+      }
+      if (/[A-Za-z_]/.test(z)) {
+        let j = i; while (j < radek.length && /[A-Za-z_0-9]/.test(radek[j])) j++;
+        const slovo = radek.slice(i, j);
+        if (this.klicova.includes(slovo)) out += '<span class="kw">' + slovo + "</span>";
+        else if (this.vestavene.includes(slovo)) out += '<span class="fn">' + slovo + "</span>";
+        else out += this.esc(slovo);
+        i = j; continue;
+      }
+      out += this.esc(z); i++;
+    }
+    return out;
+  },
+  esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); },
+  // Vykreslí blok kódu s čísly řádků. id slouží pro krokování a odkazy "řádek 4".
+  vypis(kodText, id, titulek) {
+    const radky = kodText.replace(/\t/g, "    ").split("\n");
+    while (radky.length && radky[radky.length - 1].trim() === "") radky.pop();
+    let h = '<div class="kod" id="' + id + '">';
+    h += '<div class="kod-hlava"><span>' + (titulek || "Python") + "</span><span>python</span></div><table>";
+    radky.forEach((r, i) => {
+      h += '<tr id="' + id + '-r' + (i + 1) + '"><td class="c">' + (i + 1) +
+           '</td><td class="t">' + this.obarvi(r) + "</td></tr>";
+    });
+    return h + "</table></div>";
+  },
+  zvyrazni(id, cisloRadku) {
+    const blok = document.getElementById(id);
+    if (!blok) return;
+    blok.querySelectorAll("tr").forEach(tr => tr.classList.remove("akt"));
+    const tr = document.getElementById(id + "-r" + cisloRadku);
+    if (tr) tr.classList.add("akt");
+  },
+  // Tlačítko v textu: "řádek 4" → zvýrazní a odroluje.
+  odkaz(id, c) {
+    return '<button class="radek-odkaz" onclick="Kod.ukaz(\'' + id + "'," + c + ')">řádek ' + c + "</button>";
+  },
+  ukaz(id, c) {
+    this.zvyrazni(id, c);
+    const tr = document.getElementById(id + "-r" + c);
+    if (tr) tr.scrollIntoView({ block: "center", behavior: "smooth" });
+  }
+};
+
+/* ---------- BARVY TŘÍD SLOŽITOSTI (stejné napříč celým materiálem) ---------- */
+const Tridy = {
+  "1":      { popis: "O(1)",        barva: "#2e9e4f", barvaP: "#006400", cara: [],         znacka: "kolecko",   f: n => 1 },
+  "logn":   { popis: "O(log n)",    barva: "#0e9aa7", barvaP: "#006688", cara: [10, 6],    znacka: "trojuhelnik", f: n => Math.log2(Math.max(n, 1)) },
+  "n":      { popis: "O(n)",        barva: "#2563eb", barvaP: "#0000cc", cara: [],         znacka: "ctverec",   f: n => n },
+  "nlogn":  { popis: "O(n log n)",  barva: "#7c3aed", barvaP: "#5b00b0", cara: [14, 5, 3, 5], znacka: "kosoctverec", f: n => n * Math.log2(Math.max(n, 2)) },
+  "n2":     { popis: "O(n²)",       barva: "#e07b00", barvaP: "#a04000", cara: [3, 5],     znacka: "krizek",    f: n => n * n },
+  "n3":     { popis: "O(n³)",       barva: "#dc2626", barvaP: "#c00000", cara: [18, 7],    znacka: "plus",      f: n => n * n * n },
+  "2n":     { popis: "O(2ⁿ)",       barva: "#9d174d", barvaP: "#80003a", cara: [2, 4],     znacka: "trojuhelnikD", f: n => Math.pow(2, n) },
+  "nfakt":  { popis: "O(n!)",       barva: "#111827", barvaP: "#000000", cara: [1, 3],     znacka: "hvezda",    f: n => { let v = 1; for (let i = 2; i <= n; i++) v *= i; return v; } },
+  barva(k) { return Motiv.aktualni === "projektor" ? this[k].barvaP : this[k].barva; }
+};
+
+/* ---------- GRAF (vlastní canvas, bez knihoven) ---------- */
+const Graf = {
+  // moznosti: {krivky:[{trida,popis,f}], nmax, log, popisX, popisY, ymax, formatY}
+  vykresli(canvas, m) {
+    const dpr = window.devicePixelRatio || 1;
+    const sirka = canvas.clientWidth || 600, vyska = parseInt(canvas.dataset.vyska || "340", 10);
+    canvas.width = sirka * dpr; canvas.height = vyska * dpr;
+    canvas.style.width = "100%"; canvas.style.height = vyska + "px";
+    const c = canvas.getContext("2d");
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const proj = Motiv.aktualni === "projektor";
+    const st = getComputedStyle(document.body);
+    const barvaText = st.getPropertyValue("--text").trim() || "#000";
+    const barvaRam = proj ? "#000" : (st.getPropertyValue("--linka").trim() || "#ccc");
+    const tl = parseFloat(st.getPropertyValue("--cara")) || (proj ? 6 : 2);
+    const L = proj ? 78 : 58, R = 16, T = 14, B = proj ? 52 : 38;
+    const w = sirka - L - R, h = vyska - T - B;
+    c.clearRect(0, 0, sirka, vyska);
+
+    // najdi maximum
+    let ymax = m.ymax || 0;
+    if (!m.ymax) {
+      m.krivky.forEach(k => { for (let i = 1; i <= m.nmax; i++) ymax = Math.max(ymax, k.f(i)); });
+    }
+    if (m.log) ymax = Math.max(ymax, 10);
+    const yPos = v => {
+      if (m.log) {
+        const lv = Math.log10(Math.max(v, 1)), lm = Math.log10(Math.max(ymax, 10));
+        return T + h - (lv / lm) * h;
+      }
+      return T + h - (Math.min(v, ymax) / ymax) * h;
+    };
+    const xPos = n => L + (n / m.nmax) * w;
+
+    // mřížka + osy
+    c.strokeStyle = barvaRam; c.lineWidth = proj ? 2 : 1; c.font = (proj ? "600 17px " : "500 12px ") + st.fontFamily;
+    c.fillStyle = barvaText; c.textAlign = "right"; c.textBaseline = "middle";
+    const patra = m.log ? Math.ceil(Math.log10(Math.max(ymax, 10))) : 5;
+    for (let i = 0; i <= patra; i++) {
+      const v = m.log ? Math.pow(10, i * Math.log10(Math.max(ymax, 10)) / patra) : ymax * i / patra;
+      const y = yPos(v);
+      c.beginPath(); c.moveTo(L, y); c.lineTo(L + w, y); c.stroke();
+      c.fillText(m.formatY ? m.formatY(v) : this.zkrat(v), L - 8, y);   // formatY: volitelný vlastní popisek osy y
+    }
+    c.strokeStyle = barvaText; c.lineWidth = tl * .8;
+    c.beginPath(); c.moveTo(L, T); c.lineTo(L, T + h); c.lineTo(L + w, T + h); c.stroke();
+    c.textAlign = "center"; c.textBaseline = "top";
+    for (let i = 0; i <= 5; i++) {
+      const n = Math.round(m.nmax * i / 5);
+      c.fillText(this.zkrat(n), xPos(n), T + h + 8);
+    }
+    c.fillText(m.popisX || "n (velikost vstupu)", L + w / 2, T + h + (proj ? 28 : 20));
+
+    // křivky
+    m.krivky.forEach(k => {
+      const def = Tridy[k.trida] || {};
+      c.strokeStyle = k.barva || Tridy.barva(k.trida);
+      c.lineWidth = tl; c.setLineDash(def.cara || []);
+      c.beginPath();
+      let prvni = true;
+      const krok = Math.max(1, Math.floor(m.nmax / 400));
+      for (let n = 1; n <= m.nmax; n += krok) {
+        const v = k.f(n);
+        if (!isFinite(v)) break;
+        const y = yPos(v);
+        if (y < T - 40) { if (!prvni) { c.lineTo(xPos(n), T - 5); } break; }
+        if (prvni) { c.moveTo(xPos(n), y); prvni = false; } else c.lineTo(xPos(n), y);
+      }
+      c.stroke(); c.setLineDash([]);
+      c.fillStyle = c.strokeStyle;          // značky musí mít barvu křivky, ne textu
+      // značka na konci křivky pro barvoslepé
+      const krokZnacek = Math.max(1, Math.floor(m.nmax / 6));   // pro nmax < 6 by krok 0 znamenal nekonečný cyklus
+      for (let n = krokZnacek; n <= m.nmax; n += krokZnacek) {
+        const v = k.f(n); const y = yPos(v);
+        if (y >= T && y <= T + h) this.znacka(c, xPos(n), y, (def.znacka || "kolecko"), proj ? 9 : 6);
+      }
+    });
+  },
+  znacka(c, x, y, typ, r) {
+    c.beginPath();
+    if (typ === "kolecko") c.arc(x, y, r, 0, 7);
+    else if (typ === "ctverec") c.rect(x - r, y - r, 2 * r, 2 * r);
+    else if (typ === "trojuhelnik") { c.moveTo(x, y - r); c.lineTo(x + r, y + r); c.lineTo(x - r, y + r); c.closePath(); }
+    else if (typ === "trojuhelnikD") { c.moveTo(x, y + r); c.lineTo(x + r, y - r); c.lineTo(x - r, y - r); c.closePath(); }
+    else if (typ === "kosoctverec") { c.moveTo(x, y - r); c.lineTo(x + r, y); c.lineTo(x, y + r); c.lineTo(x - r, y); c.closePath(); }
+    else if (typ === "krizek") { c.moveTo(x - r, y - r); c.lineTo(x + r, y + r); c.moveTo(x + r, y - r); c.lineTo(x - r, y + r); c.stroke(); return; }
+    else if (typ === "plus") { c.moveTo(x - r, y); c.lineTo(x + r, y); c.moveTo(x, y - r); c.lineTo(x, y + r); c.stroke(); return; }
+    else { c.arc(x, y, r, 0, 7); }
+    c.fill();
+  },
+  zkrat(v) {
+    if (v === 0) return "0";
+    if (v < 1000) return String(Math.round(v * 100) / 100).replace(".", ",");
+    if (v < 1e6) return Math.round(v / 1000) + " tis.";
+    if (v < 1e9) return Math.round(v / 1e6) + " mil.";
+    if (v < 1e12) return Math.round(v / 1e9) + " mld.";
+    const e = Math.floor(Math.log10(v));
+    return Format.des(v / Math.pow(10, e), 1) + "·10" + Format.exp(e);
+  }
+};
+
+/* ---------- PŘEHRÁVAČ animací: krok / přehrát / pauza / rychlost / reset ---------- */
+class Prehravac {
+  // krokFn() má vrátit false, když už není co krokovat
+  constructor(krokFn, resetFn) {
+    this.krokFn = krokFn; this.resetFn = resetFn;
+    this.bezi = false; this.rychlost = 1; this.timer = null;
+  }
+  panel(id) {
+    return '<div class="sim-ovladani" id="' + id + '">' +
+      '<button class="tl" data-akce="reset" title="Reset (R)">' + Ikona.reset() + "Reset</button>" +
+      '<button class="tl hlavni" data-akce="prehrat">' + Ikona.prehrat() + "Přehrát</button>" +
+      '<button class="tl" data-akce="krok" title="Krok (šipka vpravo)">' + Ikona.krok() + "Krok</button>" +
+      '<label for="' + id + '-r">Rychlost</label>' +
+      '<input id="' + id + '-r" type="range" min="0" max="4" step="1" value="2" style="width:110px">' +
+      '<span data-role="rychlost" style="font-family:var(--mono);font-weight:600;font-size:.85rem">1×</span></div>';
+  }
+  napoj(id) {
+    const p = document.getElementById(id); if (!p) return this;
+    const nasobky = [0.25, 0.5, 1, 2, 4];
+    p.querySelector('[data-akce="reset"]').onclick = () => { this.stop(); this.resetFn(); };
+    p.querySelector('[data-akce="krok"]').onclick = () => { this.stop(); this.krokFn(); };
+    const tlPrehrat = p.querySelector('[data-akce="prehrat"]');
+    tlPrehrat.onclick = () => {
+      if (this.bezi) { this.stop(); }
+      else {
+        this.bezi = true; tlPrehrat.innerHTML = Ikona.pauza() + "Pauza";
+        const tik = () => {
+          if (!this.bezi) return;
+          if (this.krokFn() === false) { this.stop(); return; }
+          this.timer = setTimeout(tik, 420 / this.rychlost);
+        };
+        tik();
+      }
+    };
+    const s = p.querySelector("input[type=range]");
+    s.oninput = () => { this.rychlost = nasobky[+s.value]; p.querySelector('[data-role="rychlost"]').textContent = this.rychlost + "×"; };
+    this._tl = tlPrehrat;
+    return this;
+  }
+  stop() { this.bezi = false; clearTimeout(this.timer); if (this._tl) this._tl.innerHTML = Ikona.prehrat() + "Přehrát"; }
+}
+
+/* ---------- PREDIKCE: "Tipni si, než to spustíš" ---------- */
+const Predikce = {
+  postav(el, m) {   // m: {id, otazka, jednotka, vyhodnot(tip) -> {text, trefa}}
+    const ulozeno = Ulozista.nacti(m.id, null);
+    el.innerHTML =
+      '<div class="ramecek vtip"><span class="stitek">Tipni si, než to spustíš</span>' +
+      "<p>" + m.otazka + "</p>" +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">' +
+      '<input type="number" data-role="tip" style="width:11em" value="' + (ulozeno === null ? "" : ulozeno) + '">' +
+      "<span>" + (m.jednotka || "") + "</span>" +
+      '<button class="tl hlavni" data-role="ulozit">Uložit tip</button></div>' +
+      '<div data-role="vysledek" style="margin-top:10px"></div></div>';
+    const vstup = el.querySelector('[data-role="tip"]');
+    const vysl = el.querySelector('[data-role="vysledek"]');
+    const ukaz = () => {
+      const t = parseFloat(vstup.value);
+      if (isNaN(t)) { vysl.innerHTML = ""; return; }
+      const r = m.vyhodnot(t);
+      vysl.innerHTML = '<div class="cv-zpetna ' + (r.trefa ? "ok" : "info") + '">' + r.text + "</div>";
+    };
+    el.querySelector('[data-role="ulozit"]').onclick = () => {
+      const t = parseFloat(vstup.value);
+      if (!isNaN(t)) { Ulozista.uloz(m.id, t); ukaz(); }
+    };
+    if (ulozeno !== null) ukaz();
+    el._ukazPredikci = ukaz;   // simulace může zavolat po doběhnutí
+  }
+};
+
+/* ---------- POSTUP V LEKCI ---------- */
+const Postup = {
+  lekce: 0, celkem: 0, hotovo: new Set(),
+  start(lekce) {
+    this.lekce = lekce;
+    const ul = Ulozista.nacti("l" + lekce + ".hotova", []);
+    this.hotovo = new Set(ul);
+  },
+  oznac(idCviceni) {
+    this.hotovo.add(idCviceni);
+    Ulozista.uloz("l" + this.lekce + ".hotova", Array.from(this.hotovo));
+    this.prekresli();
+  },
+  prekresli() {
+    const p = document.querySelector(".listva .pruh i");
+    if (!p) return;
+    const celkem = document.querySelectorAll(".cviceni").length || 1;
+    const pct = Math.round(100 * this.hotovo.size / celkem);
+    p.style.width = pct + "%";
+    const popis = document.getElementById("postup-popis");
+    if (popis) popis.textContent = this.hotovo.size + " / " + celkem;
+    Ulozista.uloz("l" + this.lekce + ".procenta", pct);
+  }
+};
+
+/* ---------- SEMAFOR SAMOHODNOCENÍ ---------- */
+const Semafor = {
+  postav(el) {
+    el.querySelectorAll("[data-semafor]").forEach(radek => {
+      const id = radek.dataset.semafor;
+      const stav = Ulozista.nacti("l" + Postup.lekce + ".sem." + id, "");
+      const box = document.createElement("div");
+      box.className = "semafor";
+      box.innerHTML = ["zelena|Umím vysvětlit", "zluta|Tak napůl", "cervena|Zopakovat"]
+        .map(x => { const [k, popis] = x.split("|");
+          return '<button data-h="' + k + '"' + (stav === k ? ' class="vybrano"' : "") + ">" + popis + "</button>"; }).join("");
+      box.querySelectorAll("button").forEach(b => {
+        b.onclick = () => {
+          box.querySelectorAll("button").forEach(x => x.classList.remove("vybrano"));
+          b.classList.add("vybrano");
+          Ulozista.uloz("l" + Postup.lekce + ".sem." + id, b.dataset.h);
+        };
+      });
+      radek.appendChild(box);
+    });
+  }
+};
+
+
+/* ---------- KLÁVESOVÉ ZKRATKY + START ---------- */
+function jadroStart(lekce) {
+  Motiv.start();
+  Postup.start(lekce);
+  document.addEventListener("keydown", e => {
+    if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.key === "m" || e.key === "M") Motiv.dalsi();
+    if (e.key === "p" || e.key === "P") Prezentace.prepni();
+    if (e.key === "Escape" && Prezentace.zapnuta) Prezentace.vypni();
+    if (Prezentace.zapnuta) {
+      if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); Prezentace.posun(1); }
+      if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); Prezentace.posun(-1); }
+    }
+  });
+  const t = document.getElementById("tl-motiv");
+  if (t) t.onclick = () => Motiv.dalsi();
+  const p = document.getElementById("tl-prezentace");
+  if (p) { p.innerHTML = Ikona.prezentace() + "Prezentace"; p.onclick = () => Prezentace.prepni(); }
+  const r = document.getElementById("tl-reset");
+  if (r) { r.innerHTML = Ikona.reset(); r.setAttribute("aria-label", "Resetovat postup v lekci"); }
+  if (r) r.onclick = () => {
+    if (confirm("Opravdu smazat tvůj postup v této lekci? Odpovědi i tipy zmizí.")) {
+      Ulozista.smazLekci(lekce); location.reload();
+    }
+  };
+  document.addEventListener("motiv-zmenen", () => {
+    document.querySelectorAll("canvas[data-graf]").forEach(c => { if (c._prekresli) c._prekresli(); });
+  });
+  window.addEventListener("resize", () => {
+    document.querySelectorAll("canvas[data-graf]").forEach(c => { if (c._prekresli) c._prekresli(); });
+  });
+}
+
+/* ============================================================
+   SLOŽITOST ALGORITMŮ – společné jádro (část B)
+   1) Kviz – engine cvičení se zpětnou vazbou
+   2) PyBeh – mini-interpret podmnožiny Pythonu pro krokování
+   ============================================================ */
+
+/* =================== 1. KVÍZ =================== */
+const Kviz = {
+  pocitadlo: 0,
+  // Obtížnost jako slovní štítek – čitelnější a méně křiklavé než hvězdičky.
+  urovne: ["základ", "maturita", "pro zvídavé"],
+  hvezdy(o) { return '<span class="uroven u' + o + '">' + this.urovne[o - 1] + "</span>"; },
+  nazvyTypu: {
+    vyber: "výběr z možností", vicevyber: "více správných", cislo: "číselná odpověď",
+    poradi: "seřaď", parovani: "přiřaď", stopovani: "krokuj a doplň",
+    otevrena: "otevřená otázka", odhadni: "odhadni a ověř", oprav: "oprav chybnou úvahu"
+  },
+
+  postav(selektor, ulohy) {
+    const host = document.querySelector(selektor);
+    if (!host) return;
+    ulohy.forEach(u => host.appendChild(this.jedna(u)));
+    Postup.prekresli();
+  },
+
+  jedna(u) {
+    this.pocitadlo++;
+    const c = u.cislo || this.pocitadlo;
+    const el = document.createElement("div");
+    el.className = "cviceni uroven-" + (u.obtiznost || 1);
+    el.id = "cv-" + u.id;
+    el.innerHTML =
+      '<div class="cv-hlava"><span class="cv-cislo">Cvičení ' + c + "</span>" +
+      '<span class="cv-hvezdy" title="obtížnost">' + this.hvezdy(u.obtiznost || 1) + "</span>" +
+      '<span class="cv-typ">' + (this.nazvyTypu[u.typ] || u.typ) + "</span></div>" +
+      '<div class="cv-zadani">' + u.zadani + "</div>" +
+      '<div data-role="vstup"></div>' +
+      '<div class="cv-nastroje">' +
+        '<button class="tl hlavni" data-role="kontrola">' + Ikona.ok() + "Zkontrolovat</button>" +
+        '<button class="tl mini" data-role="napoveda">' + Ikona.napoveda() + "Nápověda</button>" +
+        '<button class="tl mini" data-role="reseni" disabled title="Odemkne se po dvou nápovědách – nejdřív to zkus!">' + Ikona.klic() + "Ukázat řešení</button>" +
+      "</div>" +
+      '<div data-role="napovedy"></div>' +
+      '<div data-role="zpetna"></div>';
+
+    const vstup = el.querySelector('[data-role="vstup"]');
+    const zpetna = el.querySelector('[data-role="zpetna"]');
+    const napovedyEl = el.querySelector('[data-role="napovedy"]');
+    const tlNap = el.querySelector('[data-role="napoveda"]');
+    const tlRes = el.querySelector('[data-role="reseni"]');
+    const tlKon = el.querySelector('[data-role="kontrola"]');
+    const klic = "l" + Postup.lekce + ".cv." + u.id;
+
+    const vykresleno = this["vstup_" + u.typ](vstup, u, klic);
+
+    // --- nápovědy ---
+    let pocetNapoved = Ulozista.nacti(klic + ".nap", 0);
+    const zobrazNapovedy = () => {
+      napovedyEl.innerHTML = "";
+      const nap = u.napovedy || [];
+      for (let i = 0; i < Math.min(pocetNapoved, nap.length); i++) {
+        napovedyEl.innerHTML += '<div class="cv-napoveda"><b>Nápověda ' + (i + 1) + ":</b> " + nap[i] + "</div>";
+      }
+      if (pocetNapoved >= Math.min(2, (u.napovedy || []).length)) tlRes.disabled = false;
+      if (pocetNapoved >= (u.napovedy || []).length) tlNap.disabled = true;
+    };
+    tlNap.onclick = () => {
+      pocetNapoved++; Ulozista.uloz(klic + ".nap", pocetNapoved); zobrazNapovedy();
+    };
+    tlRes.onclick = () => {
+      if (!confirm("Určitě? Nejdřív to fakt zkus – pochopíš to líp, když se chvilku trápíš.")) return;
+      zpetna.innerHTML = '<div class="cv-zpetna info"><b>Řešení:</b> ' + u.reseni + "</div>";
+      if (vykresleno && vykresleno.ukazReseni) vykresleno.ukazReseni();
+    };
+    zobrazNapovedy();
+
+    // --- kontrola ---
+    tlKon.onclick = () => {
+      const v = vykresleno.vyhodnot();
+      zpetna.innerHTML = '<div class="cv-zpetna ' + (v.ok ? "ok" : "ne") + '">' +
+        (v.ok ? "<b>Správně.</b> " : "<b>Ještě ne.</b> ") + v.text + "</div>";
+      Ulozista.uloz(klic + ".odp", v.odpoved !== undefined ? v.odpoved : null);
+      if (v.ok) { el.classList.add("hotovo"); Postup.oznac(u.id); }
+    };
+    return el;
+  },
+
+  /* ---- typ: výběr z možností (a "oprav chybnou úvahu") ---- */
+  vstup_vyber(host, u, klic) {
+    const jm = "q" + u.id;
+    host.innerHTML = '<div class="cv-moznosti">' + u.moznosti.map((m, i) =>
+      '<label class="cv-moznost"><input type="radio" name="' + jm + '" value="' + i + '">' +
+      "<span>" + m.t + "</span></label>").join("") + "</div>";
+    const ulozena = Ulozista.nacti(klic + ".odp", null);
+    if (ulozena !== null) { const r = host.querySelector('input[value="' + ulozena + '"]'); if (r) r.checked = true; }
+    return {
+      vyhodnot() {
+        const vyb = host.querySelector("input:checked");
+        if (!vyb) return { ok: false, text: "Nejdřív něco vyber." };
+        const i = +vyb.value, m = u.moznosti[i];
+        host.querySelectorAll(".cv-moznost").forEach((l, j) => {
+          l.classList.remove("spravne", "spatne");
+          if (j === i) l.classList.add(m.ok ? "spravne" : "spatne");
+        });
+        return { ok: !!m.ok, text: m.zp, odpoved: i };
+      },
+      ukazReseni() {
+        host.querySelectorAll(".cv-moznost").forEach((l, j) => {
+          if (u.moznosti[j].ok) l.classList.add("spravne");
+        });
+      }
+    };
+  },
+  vstup_oprav(host, u, klic) { return this.vstup_vyber(host, u, klic); },
+
+  /* ---- typ: více správných ---- */
+  vstup_vicevyber(host, u, klic) {
+    host.innerHTML = '<div class="cv-moznosti">' + u.moznosti.map((m, i) =>
+      '<label class="cv-moznost"><input type="checkbox" value="' + i + '"><span>' + m.t + "</span></label>").join("") + "</div>";
+    const ulozena = Ulozista.nacti(klic + ".odp", null);
+    if (Array.isArray(ulozena)) ulozena.forEach(i => { const b = host.querySelector('input[value="' + i + '"]'); if (b) b.checked = true; });
+    return {
+      vyhodnot() {
+        const vyb = Array.from(host.querySelectorAll("input:checked")).map(x => +x.value);
+        let ok = true, text = "";
+        host.querySelectorAll(".cv-moznost").forEach((l, j) => {
+          l.classList.remove("spravne", "spatne");
+          const mel = !!u.moznosti[j].ok, je = vyb.includes(j);
+          if (je) l.classList.add(mel ? "spravne" : "spatne");
+          if (mel !== je) { ok = false; if (je || mel) text += "<br>• " + u.moznosti[j].zp; }
+        });
+        return { ok, text: ok ? (u.zpOk || "Máš zaškrtnuté přesně to, co je pravda.") : "Rozdíly:" + text, odpoved: vyb };
+      },
+      ukazReseni() { host.querySelectorAll(".cv-moznost").forEach((l, j) => { if (u.moznosti[j].ok) l.classList.add("spravne"); }); }
+    };
+  },
+
+  /* ---- typ: číselná odpověď (i "odhadni a ověř") ---- */
+  vstup_cislo(host, u, klic) {
+    host.innerHTML = '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px">' +
+      '<input type="number" step="any" data-role="c" style="width:11em" placeholder="odpověď"> <b>' +
+      (u.jednotka || "") + "</b></div>";
+    const inp = host.querySelector('[data-role="c"]');
+    const ulozena = Ulozista.nacti(klic + ".odp", null);
+    if (ulozena !== null) inp.value = ulozena;
+    return {
+      vyhodnot() {
+        const v = parseFloat(inp.value);
+        if (isNaN(v)) return { ok: false, text: "Napiš číslo." };
+        const tol = u.tolerance || 0;
+        const ok = Math.abs(v - u.spravne) <= tol;
+        let text = ok ? (u.zpOk || "") : (u.zpNe || "");
+        if (!ok && u.zpPodle) text = u.zpPodle(v) || text;
+        return { ok, text, odpoved: v };
+      },
+      ukazReseni() { inp.value = u.spravne; }
+    };
+  },
+  vstup_odhadni(host, u, klic) { return this.vstup_cislo(host, u, klic); },
+
+  /* ---- typ: seřaď (přetažení + šipky pro klávesnici) ---- */
+  vstup_poradi(host, u, klic) {
+    let poradi = Ulozista.nacti(klic + ".odp", null);
+    if (!Array.isArray(poradi) || poradi.length !== u.polozky.length) {
+      poradi = u.polozky.map((_, i) => i);
+      // zamícháme, ale zaručeně ne do správného pořadí
+      for (let i = poradi.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [poradi[i], poradi[j]] = [poradi[j], poradi[i]]; }
+    }
+    const ul = document.createElement("ul");
+    ul.className = "cv-poradi";
+    const vykresli = () => {
+      ul.innerHTML = poradi.map((idx, poz) =>
+        '<li draggable="true" data-poz="' + poz + '"><span style="opacity:.5">☰</span><span>' + u.polozky[idx] + "</span>" +
+        '<span class="sipky"><button class="tl mini" data-n="-1" aria-label="posunout nahoru">▲</button>' +
+        '<button class="tl mini" data-n="1" aria-label="posunout dolů">▼</button></span></li>').join("");
+      ul.querySelectorAll("button").forEach(b => {
+        b.onclick = () => {
+          const poz = +b.closest("li").dataset.poz, cil = poz + (+b.dataset.n);
+          if (cil < 0 || cil >= poradi.length) return;
+          [poradi[poz], poradi[cil]] = [poradi[cil], poradi[poz]];
+          Ulozista.uloz(klic + ".odp", poradi); vykresli();
+        };
+      });
+      let tazeny = null;
+      ul.querySelectorAll("li").forEach(li => {
+        li.ondragstart = () => { tazeny = +li.dataset.poz; li.classList.add("tazeno"); };
+        li.ondragend = () => li.classList.remove("tazeno");
+        li.ondragover = e => e.preventDefault();
+        li.ondrop = e => {
+          e.preventDefault();
+          const cil = +li.dataset.poz;
+          const [x] = poradi.splice(tazeny, 1); poradi.splice(cil, 0, x);
+          Ulozista.uloz(klic + ".odp", poradi); vykresli();
+        };
+      });
+    };
+    vykresli();
+    host.appendChild(ul);
+    return {
+      vyhodnot() {
+        const ok = poradi.every((idx, poz) => idx === poz);
+        if (ok) return { ok: true, text: u.zpOk || "Pořadí sedí.", odpoved: poradi };
+        const prvniSpatne = poradi.findIndex((idx, poz) => idx !== poz);
+        return { ok: false, text: (u.zpNe || "") + " První nesrovnalost je na pozici " + (prvniSpatne + 1) + ".", odpoved: poradi };
+      },
+      ukazReseni() { poradi = u.polozky.map((_, i) => i); vykresli(); }
+    };
+  },
+
+  /* ---- typ: přiřazování ---- */
+  vstup_parovani(host, u, klic) {
+    const prave = u.pary.map(p => p[1]);
+    host.innerHTML = u.pary.map((p, i) =>
+      '<div class="cv-par"><span class="levy">' + p[0] + "</span>" +
+      '<select data-i="' + i + '"><option value="-1">— vyber —</option>' +
+      prave.map((x, j) => '<option value="' + j + '">' + x + "</option>").join("") + "</select></div>").join("");
+    const ulozena = Ulozista.nacti(klic + ".odp", null);
+    if (Array.isArray(ulozena)) host.querySelectorAll("select").forEach((s, i) => s.value = ulozena[i]);
+    return {
+      vyhodnot() {
+        const odp = Array.from(host.querySelectorAll("select")).map(s => +s.value);
+        let spravne = 0;
+        host.querySelectorAll("select").forEach((s, i) => {
+          const ok = odp[i] === i;
+          s.style.borderColor = odp[i] === -1 ? "" : (ok ? "var(--ok)" : "var(--chyba)");
+          if (ok) spravne++;
+        });
+        const ok = spravne === u.pary.length;
+        return { ok, text: ok ? (u.zpOk || "Všechno sedí.") : "Správně máš " + spravne + " z " + u.pary.length + ". " + (u.zpNe || ""), odpoved: odp };
+      },
+      ukazReseni() { host.querySelectorAll("select").forEach((s, i) => { s.value = i; s.style.borderColor = "var(--ok)"; }); }
+    };
+  },
+
+  /* ---- typ: krokuj a doplň tabulku ---- */
+  vstup_stopovani(host, u, klic) {
+    // u.hlavicka = [...], u.radky = [[hodnota|null,...]], null = pole k doplnění, u.spravne = [[...]]
+    let h = '<div class="tab-obal"><table class="tabulka"><tr>' +
+      u.hlavicka.map(x => "<th>" + x + "</th>").join("") + "</tr>";
+    u.radky.forEach((r, ri) => {
+      h += "<tr>" + r.map((b, bi) => "<td>" + (b === null
+        ? '<input type="number" data-r="' + ri + '" data-b="' + bi + '">' : b) + "</td>").join("") + "</tr>";
+    });
+    host.innerHTML = h + "</table></div>";
+    const ulozena = Ulozista.nacti(klic + ".odp", null);
+    if (ulozena) host.querySelectorAll("input").forEach((inp, i) => { if (ulozena[i] !== null) inp.value = ulozena[i]; });
+    return {
+      vyhodnot() {
+        const inputy = Array.from(host.querySelectorAll("input"));
+        let spravne = 0, prazdne = 0;
+        inputy.forEach(inp => {
+          const ocek = u.spravne[+inp.dataset.r][+inp.dataset.b];
+          const v = parseFloat(inp.value);
+          if (isNaN(v)) { prazdne++; inp.style.borderColor = ""; return; }
+          const ok = v === ocek;
+          inp.style.borderColor = ok ? "var(--ok)" : "var(--chyba)";
+          if (ok) spravne++;
+        });
+        const odp = inputy.map(i => i.value === "" ? null : +i.value);
+        if (prazdne) return { ok: false, text: "Ještě ti chybí " + prazdne + " políček.", odpoved: odp };
+        const ok = spravne === inputy.length;
+        return { ok, text: ok ? (u.zpOk || "Tabulka sedí – přesně takhle program běží.")
+                             : "Správně máš " + spravne + " z " + inputy.length + " políček (červená jsou špatně). " + (u.zpNe || ""), odpoved: odp };
+      },
+      ukazReseni() {
+        host.querySelectorAll("input").forEach(inp => {
+          inp.value = u.spravne[+inp.dataset.r][+inp.dataset.b];
+          inp.style.borderColor = "var(--ok)";
+        });
+      }
+    };
+  },
+
+  /* ---- typ: otevřená otázka se vzorovou odpovědí a checklistem ---- */
+  vstup_otevrena(host, u, klic) {
+    host.innerHTML = '<textarea data-role="t" placeholder="Napiš odpověď vlastními slovy…"></textarea>' +
+      '<div data-role="vzor" class="skryto"></div>';
+    const ta = host.querySelector('[data-role="t"]');
+    const vzor = host.querySelector('[data-role="vzor"]');
+    ta.value = Ulozista.nacti(klic + ".odp", "") || "";
+    ta.oninput = () => Ulozista.uloz(klic + ".odp", ta.value);
+    const ukazVzor = () => {
+      vzor.classList.remove("skryto");
+      vzor.innerHTML = '<div class="ramecek klic"><span class="stitek">Vzorová odpověď</span>' + u.vzor + "</div>" +
+        '<div class="ramecek krok"><span class="stitek">Odškrtej si, co jsi zmínil</span><ul style="list-style:none;padding:0">' +
+        u.checklist.map((x, i) => '<li><label><input type="checkbox" data-ch="' + i + '"> ' + x + "</label></li>").join("") +
+        "</ul></div>";
+      const ulo = Ulozista.nacti(klic + ".ch", []);
+      vzor.querySelectorAll("input").forEach((b, i) => {
+        b.checked = ulo.includes(i);
+        b.onchange = () => {
+          const s = Array.from(vzor.querySelectorAll("input")).map((x, j) => x.checked ? j : -1).filter(x => x >= 0);
+          Ulozista.uloz(klic + ".ch", s);
+          if (s.length >= Math.ceil(u.checklist.length * 0.7)) Postup.oznac(u.id);
+        };
+      });
+    };
+    return {
+      vyhodnot() {
+        if (ta.value.trim().length < 25) return { ok: false, text: "Zkus to rozepsat víc – aspoň pár vět. Teprve potom má smysl se dívat na vzor." };
+        ukazVzor();
+        return { ok: true, text: "Porovnej svou odpověď se vzorem níž a odškrtej si, co jsi zmínil. Když máš 70 % bodů, ber to jako splněno.", odpoved: ta.value };
+      },
+      ukazReseni: ukazVzor
+    };
+  }
+};
+
+/* =================== 2. MINI-INTERPRET PYTHONU =================== */
+/* Podporuje jen to, co studenti znají: přiřazení, aritmetiku, if/elif/else,
+   for i in range(...), for x in seznam, while, break, continue, print,
+   seznamy a indexování, len(). Žádné funkce, žádná rekurze.
+   MODEL KROKŮ: 1 krok = provedení jednoho příkazu
+   (přiřazení, vyhodnocení podmínky, jeden průchod hlavičkou cyklu). */
+const PyBeh = {
+  /* --- tokenizer --- */
+  tokeny(s) {
+    const t = []; let i = 0;
+    while (i < s.length) {
+      const z = s[i];
+      if (z === " " || z === "\t") { i++; continue; }
+      if (z === "#") break;
+      if (/[0-9]/.test(z)) { let j = i; while (j < s.length && /[0-9.]/.test(s[j])) j++; t.push({ t: "num", v: parseFloat(s.slice(i, j)) }); i = j; continue; }
+      if (/[A-Za-z_]/.test(z)) { let j = i; while (j < s.length && /[A-Za-z_0-9]/.test(s[j])) j++; t.push({ t: "jm", v: s.slice(i, j) }); i = j; continue; }
+      if (z === '"' || z === "'") { let j = i + 1; while (j < s.length && s[j] !== z) j++; t.push({ t: "str", v: s.slice(i + 1, j) }); i = j + 1; continue; }
+      const dva = s.slice(i, i + 2);
+      if (["==", "!=", "<=", ">=", "//", "**", "+=", "-=", "*="].includes(dva)) { t.push({ t: "op", v: dva }); i += 2; continue; }
+      t.push({ t: "op", v: z }); i++;
+    }
+    return t;
+  },
+  /* --- parser výrazů (rekurzivní sestup – v JS, ne v učivu!) --- */
+  vyraz(t, p) {
+    let l = this.vyrazA(t, p);
+    while (p.i < t.length && t[p.i].t === "jm" && t[p.i].v === "or") { p.i++; l = { op: "or", l, r: this.vyrazA(t, p) }; }
+    return l;
+  },
+  vyrazA(t, p) {
+    let l = this.vyrazN(t, p);
+    while (p.i < t.length && t[p.i].t === "jm" && t[p.i].v === "and") { p.i++; l = { op: "and", l, r: this.vyrazN(t, p) }; }
+    return l;
+  },
+  vyrazN(t, p) {
+    if (p.i < t.length && t[p.i].t === "jm" && t[p.i].v === "not") { p.i++; return { op: "not", l: this.vyrazN(t, p) }; }
+    return this.porovnani(t, p);
+  },
+  porovnani(t, p) {
+    let l = this.scitani(t, p);
+    while (p.i < t.length && ((t[p.i].t === "op" && ["==", "!=", "<", ">", "<=", ">="].includes(t[p.i].v)) ||
+                              (t[p.i].t === "jm" && t[p.i].v === "in"))) {
+      const o = t[p.i].v; p.i++; l = { op: o, l, r: this.scitani(t, p) };
+    }
+    return l;
+  },
+  scitani(t, p) {
+    let l = this.nasobeni(t, p);
+    while (p.i < t.length && t[p.i].t === "op" && ["+", "-"].includes(t[p.i].v)) { const o = t[p.i].v; p.i++; l = { op: o, l, r: this.nasobeni(t, p) }; }
+    return l;
+  },
+  nasobeni(t, p) {
+    let l = this.mocnina(t, p);
+    while (p.i < t.length && t[p.i].t === "op" && ["*", "/", "//", "%"].includes(t[p.i].v)) { const o = t[p.i].v; p.i++; l = { op: o, l, r: this.mocnina(t, p) }; }
+    return l;
+  },
+  mocnina(t, p) {
+    const l = this.unarni(t, p);
+    if (p.i < t.length && t[p.i].t === "op" && t[p.i].v === "**") { p.i++; return { op: "**", l, r: this.mocnina(t, p) }; }
+    return l;
+  },
+  unarni(t, p) {
+    if (p.i < t.length && t[p.i].t === "op" && t[p.i].v === "-") { p.i++; return { op: "neg", l: this.unarni(t, p) }; }
+    return this.zaklad(t, p);
+  },
+  zaklad(t, p) {
+    const z = t[p.i];
+    if (!z) throw new Error("Neočekávaný konec výrazu");
+    if (z.t === "num") { p.i++; return { op: "lit", v: z.v }; }
+    if (z.t === "str") { p.i++; return { op: "lit", v: z.v }; }
+    if (z.t === "op" && z.v === "(") { p.i++; const v = this.vyraz(t, p); p.i++; return v; }
+    if (z.t === "op" && z.v === "[") {
+      p.i++; const prvky = [];
+      while (t[p.i] && !(t[p.i].t === "op" && t[p.i].v === "]")) {
+        prvky.push(this.vyraz(t, p));
+        if (t[p.i] && t[p.i].t === "op" && t[p.i].v === ",") p.i++;
+      }
+      p.i++; return { op: "seznam", prvky };
+    }
+    if (z.t === "jm") {
+      p.i++;
+      let uzel;
+      if (t[p.i] && t[p.i].t === "op" && t[p.i].v === "(") {
+        p.i++; const arg = [];
+        while (t[p.i] && !(t[p.i].t === "op" && t[p.i].v === ")")) {
+          arg.push(this.vyraz(t, p));
+          if (t[p.i] && t[p.i].t === "op" && t[p.i].v === ",") p.i++;
+        }
+        p.i++; uzel = { op: "volani", jm: z.v, arg };
+      } else uzel = { op: "prom", jm: z.v };
+      while (t[p.i] && t[p.i].t === "op" && t[p.i].v === "[") {
+        p.i++; const idx = this.vyraz(t, p); p.i++;
+        uzel = { op: "index", cil: uzel, idx };
+      }
+      return uzel;
+    }
+    throw new Error("Nerozumím části výrazu u '" + z.v + "'");
+  },
+  parsujVyraz(s) { const t = this.tokeny(s); return this.vyraz(t, { i: 0 }); },
+
+  /* --- parser programu podle odsazení --- */
+  parsuj(kod) {
+    const radky = kod.replace(/\t/g, "    ").split("\n");
+    const polozky = [];
+    radky.forEach((r, i) => {
+      const bezKom = r.split("#")[0];
+      if (bezKom.trim() === "") return;
+      polozky.push({ odsazeni: bezKom.length - bezKom.trimStart().length, text: bezKom.trim(), radek: i + 1 });
+    });
+    let poz = 0;
+    const blok = (odsazeni) => {
+      const uzly = [];
+      while (poz < polozky.length && polozky[poz].odsazeni >= odsazeni) {
+        const p = polozky[poz];
+        if (p.odsazeni > odsazeni) throw new Error("Divné odsazení na řádku " + p.radek);
+        poz++;
+        const s = p.text;
+        let m;
+        if ((m = s.match(/^for\s+([A-Za-z_]\w*)\s+in\s+(.+):$/))) {
+          uzly.push({ typ: "for", prom: m[1], zdroj: this.parsujVyraz(m[2]), radek: p.radek, telo: blok(odsazeni + 4) });
+        } else if ((m = s.match(/^while\s+(.+):$/))) {
+          uzly.push({ typ: "while", pod: this.parsujVyraz(m[1]), radek: p.radek, telo: blok(odsazeni + 4) });
+        } else if ((m = s.match(/^if\s+(.+):$/))) {
+          const uzel = { typ: "if", vetve: [{ pod: this.parsujVyraz(m[1]), radek: p.radek, telo: blok(odsazeni + 4) }], jinak: null };
+          while (poz < polozky.length && polozky[poz].odsazeni === odsazeni && /^elif\s/.test(polozky[poz].text)) {
+            const e = polozky[poz]; poz++;
+            uzel.vetve.push({ pod: this.parsujVyraz(e.text.match(/^elif\s+(.+):$/)[1]), radek: e.radek, telo: blok(odsazeni + 4) });
+          }
+          if (poz < polozky.length && polozky[poz].odsazeni === odsazeni && /^else\s*:$/.test(polozky[poz].text)) {
+            const e = polozky[poz]; poz++;
+            uzel.jinak = { radek: e.radek, telo: blok(odsazeni + 4) };
+          }
+          uzly.push(uzel);
+        } else if (s === "break") uzly.push({ typ: "break", radek: p.radek });
+        else if (s === "continue") uzly.push({ typ: "continue", radek: p.radek });
+        else if ((m = s.match(/^([A-Za-z_]\w*)\s*(\+=|-=|\*=)\s*(.+)$/))) {
+          uzly.push({ typ: "prirazeni", cil: { op: "prom", jm: m[1] }, radek: p.radek,
+                      vyraz: { op: m[2][0], l: { op: "prom", jm: m[1] }, r: this.parsujVyraz(m[3]) } });
+        } else if ((m = s.match(/^([A-Za-z_]\w*)\s*\[(.+?)\]\s*=\s*(.+)$/))) {
+          uzly.push({ typ: "prirazeni", radek: p.radek,
+                      cil: { op: "index", cil: { op: "prom", jm: m[1] }, idx: this.parsujVyraz(m[2]) },
+                      vyraz: this.parsujVyraz(m[3]) });
+        } else if ((m = s.match(/^([A-Za-z_]\w*)\s*=\s*(.+)$/))) {
+          uzly.push({ typ: "prirazeni", cil: { op: "prom", jm: m[1] }, vyraz: this.parsujVyraz(m[2]), radek: p.radek });
+        } else {
+          uzly.push({ typ: "vyraz", vyraz: this.parsujVyraz(s), radek: p.radek });
+        }
+      }
+      return uzly;
+    };
+    return blok(0);
+  },
+
+  /* --- vyhodnocení výrazu --- */
+  hodnota(u, prom) {
+    switch (u.op) {
+      case "lit": return u.v;
+      case "prom":
+        if (!(u.jm in prom)) throw new Error("Proměnná '" + u.jm + "' zatím neexistuje");
+        return prom[u.jm];
+      case "seznam": return u.prvky.map(x => this.hodnota(x, prom));
+      case "index": {
+        const c = this.hodnota(u.cil, prom); let i = this.hodnota(u.idx, prom);
+        if (i < 0) i += c.length;
+        if (i < 0 || i >= c.length) throw new Error("Index " + i + " je mimo seznam");
+        return c[i];
+      }
+      case "volani": {
+        const a = u.arg.map(x => this.hodnota(x, prom));
+        if (u.jm === "len") return a[0].length;
+        if (u.jm === "abs") return Math.abs(a[0]);
+        if (u.jm === "min") return Math.min.apply(null, a.length === 1 ? a[0] : a);
+        if (u.jm === "max") return Math.max.apply(null, a.length === 1 ? a[0] : a);
+        if (u.jm === "sum") return a[0].reduce((x, y) => x + y, 0);
+        if (u.jm === "int") return Math.trunc(a[0]);
+        if (u.jm === "sorted") return a[0].slice().sort((x, y) => x - y);
+        if (u.jm === "range") {
+          const [a1, a2, a3] = a;
+          const zac = a.length === 1 ? 0 : a1, kon = a.length === 1 ? a1 : a2, kr = a.length === 3 ? a3 : 1;
+          const v = []; if (kr > 0) for (let i = zac; i < kon; i += kr) v.push(i);
+          else for (let i = zac; i > kon; i += kr) v.push(i);
+          return v;
+        }
+        if (u.jm === "print") return null;
+        throw new Error("Funkci '" + u.jm + "' tenhle mini-Python neumí");
+      }
+      case "neg": return -this.hodnota(u.l, prom);
+      case "not": return !this.hodnota(u.l, prom);
+      case "and": return this.hodnota(u.l, prom) && this.hodnota(u.r, prom);
+      case "or": return this.hodnota(u.l, prom) || this.hodnota(u.r, prom);
+      default: {
+        const a = this.hodnota(u.l, prom), b = this.hodnota(u.r, prom);
+        switch (u.op) {
+          case "+": return Array.isArray(a) ? a.concat(b) : a + b;
+          case "-": return a - b; case "*": return a * b;
+          case "/": return a / b; case "//": return Math.floor(a / b); case "%": return ((a % b) + b) % b;
+          case "**": return Math.pow(a, b);
+          case "==": return a === b; case "!=": return a !== b;
+          case "<": return a < b; case ">": return a > b; case "<=": return a <= b; case ">=": return a >= b;
+          case "in": return b.includes(a);
+        }
+        throw new Error("Neznámý operátor " + u.op);
+      }
+    }
+  },
+
+  /* --- krokování: generátor, který po každém kroku vydá stav --- */
+  *bezBlok(uzly, st) {
+    for (const u of uzly) {
+      const sig = yield* this.bezUzel(u, st);
+      if (sig) return sig;
+    }
+    return null;
+  },
+  *bezUzel(u, st) {
+    // snímek stavu: seznamy se kopírují do hloubky, jinak by se pozdější změna prvku (a[j] = …)
+    // promítla i do dřívějších řádků stopovací tabulky
+    const kopie = v => Array.isArray(v) ? v.map(kopie) : v;
+    const snap = (radek, popis) => {
+      if (st.lehky) return null;          // pocetKroku snímky nepotřebuje – šetří čas u velkých seznamů
+      const prom = {};
+      for (const k in st.prom) prom[k] = kopie(st.prom[k]);
+      return { radek, kroky: st.kroky, prom, vystup: st.vystup.slice(), popis };
+    };
+    if (u.typ === "prirazeni") {
+      const v = this.hodnota(u.vyraz, st.prom);
+      if (u.cil.op === "prom") st.prom[u.cil.jm] = v;
+      else { const c = this.hodnota(u.cil.cil, st.prom); let i = this.hodnota(u.cil.idx, st.prom); if (i < 0) i += c.length; c[i] = v; }
+      st.kroky++;
+      yield snap(u.radek, "přiřazení");
+      return null;
+    }
+    if (u.typ === "vyraz") {
+      if (u.vyraz.op === "volani" && u.vyraz.jm === "print") {
+        st.vystup.push(u.vyraz.arg.map(x => this.hodnota(x, st.prom)).join(" "));
+      } else this.hodnota(u.vyraz, st.prom);
+      st.kroky++; yield snap(u.radek, "příkaz"); return null;
+    }
+    if (u.typ === "break") { st.kroky++; yield snap(u.radek, "break"); return "break"; }
+    if (u.typ === "continue") { st.kroky++; yield snap(u.radek, "continue"); return "continue"; }
+    if (u.typ === "if") {
+      for (const v of u.vetve) {
+        st.kroky++; const pod = this.hodnota(v.pod, st.prom);
+        yield snap(v.radek, "test podmínky → " + (pod ? "ano" : "ne"));
+        if (pod) return yield* this.bezBlok(v.telo, st);
+      }
+      if (u.jinak) { return yield* this.bezBlok(u.jinak.telo, st); }
+      return null;
+    }
+    if (u.typ === "for") {
+      const sez = this.hodnota(u.zdroj, st.prom);
+      let preruseno = false;
+      for (let i = 0; i < sez.length; i++) {
+        st.prom[u.prom] = sez[i]; st.kroky++;
+        yield snap(u.radek, "další průchod, " + u.prom + " = " + sez[i]);
+        const sig = yield* this.bezBlok(u.telo, st);
+        if (sig === "break") { preruseno = true; break; }
+      }
+      // po break Python hlavičku znovu nekontroluje – ukončující krok se nepočítá (stejně jako u while)
+      if (!preruseno) { st.kroky++; yield snap(u.radek, "cyklus skončil (poslední kontrola)"); }
+      return null;
+    }
+    if (u.typ === "while") {
+      let pojistka = 0;
+      while (true) {
+        if (++pojistka > 2000000) throw new Error("Cyklus se točí moc dlouho – nemáš tam nekonečno?");
+        st.kroky++; const pod = this.hodnota(u.pod, st.prom);
+        yield snap(u.radek, "test podmínky → " + (pod ? "ano" : "ne"));
+        if (!pod) break;
+        const sig = yield* this.bezBlok(u.telo, st);
+        if (sig === "break") break;
+      }
+      return null;
+    }
+    return null;
+  },
+  /* Vrátí pole kroků (pro krokování tam a zpět). limit chrání před zacyklením. */
+  stopa(program, promStart, limit) {
+    const st = { prom: Object.assign({}, promStart), kroky: 0, vystup: [] };
+    const kroky = [{ radek: 0, kroky: 0, prom: Object.assign({}, promStart), vystup: [], popis: "start" }];
+    const g = this.bezBlok(program, st);
+    let n = 0;
+    for (const k of g) { kroky.push(k); if (++n > (limit || 40000)) { kroky.push({ radek: 0, kroky: st.kroky, prom: st.prom, vystup: st.vystup, popis: "…zastaveno, moc kroků" }); break; } }
+    return kroky;
+  },
+  /* Jen spočítá kroky (rychlé, bez ukládání stavů). */
+  pocetKroku(program, promStart, limit) {
+    const st = { prom: Object.assign({}, promStart), kroky: 0, vystup: [], lehky: true };
+    const g = this.bezBlok(program, st);
+    let n = 0;
+    for (const k of g) { if (++n > (limit || 5000000)) break; }
+    return st.kroky;
+  }
+};
+
+</script>
+<script>
+/* Tahák: jen tabulka tříd se stálými barvami a typy čar (stejné jako v grafech lekcí). */
+jadroStart(0);
+const RADKY = [
+ ["1", "konstantní", "constant", "přístup podle indexu, úklid před večírkem", "nezmění se"],
+ ["logn", "logaritmická", "logarithmic", "binární vyhledávání, hádej číslo, půlení", "+1 krok"],
+ ["n", "lineární", "linear", "jeden cyklus, lineární hledání, mísa kolem stolu", "2×"],
+ ["nlogn", "lineárně logaritmická", "linearithmic", "merge sort, cyklus a v něm půlení", "o kousek víc než 2×"],
+ ["n2", "kvadratická", "quadratic", "dva vnořené cykly, bubble sort, každý s každým", "4×"],
+ ["n3", "kubická", "cubic", "tři vnořené cykly, všechny trojice", "8×"],
+ ["2n", "exponenciální", "exponential", "všechny podmnožiny (kombinace přísad)", "umocní se; +1 prvek = 2×"],
+ ["nfakt", "faktoriálová", "factorial", "všechna pořadí, obchodní cestující hrubou silou", "ještě hůř"]
+];
+function caraSvg(k) {
+ const d = Tridy[k];
+ return '<svg class="cara-vzor" width="30" height="10" aria-hidden="true"><line x1="1" y1="5" x2="29" y2="5" stroke="' + Tridy.barva(k) + '" stroke-width="3" stroke-dasharray="' + (d.cara.length ? d.cara.join(" ") : "none") + '"/></svg>';
+}
+function kresli() {
+ document.getElementById("th-tridy").innerHTML = "<tr><th>třída</th><th>název (anglicky)</th><th>typický příklad</th><th>zdvojnásobím n →</th></tr>" +
+  RADKY.map(r => "<tr><td style=\"white-space:nowrap\">" + caraSvg(r[0]) + "<b>" + Tridy[r[0]].popis + "</b></td><td>" + r[1] + " <i>(" + r[2] + ")</i></td><td>" + r[3] + "</td><td>" + r[4] + "</td></tr>").join("");
+}
+kresli();
+document.addEventListener("motiv-zmenen", kresli);
+</script>
+</body>
+</html>
